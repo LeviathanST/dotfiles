@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# hypr-profile — đổi qua lại giữa các bộ config Hyprland.
+#
+# Mỗi profile là một thư mục phẳng chứa *.conf, được load theo thứ tự alphabet.
+# Biến đặt trước (00-) để file sau dùng được, bind đặt trước khi cần override.
+set -euo pipefail
+
+HYPR_DIR="${HYPR_DIR:-$HOME/.config/hypr}"
+PROFILE_DIR="$HYPR_DIR/profiles"
+CURRENT_LINK="$HYPR_DIR/current"
+HYPRCTL="${HYPRCTL:-hyprctl}"
+
+# Process thuộc về profile và cần chạy lại sau khi đổi (bar, wallpaper).
+# Mặc định rỗng: bản này không cài hyprpanel/hyprpaper.
+# Ví dụ: RESTART_PROCS=(hyprpanel hyprpaper)
+RESTART_PROCS=()
+
+die() { printf 'lỗi: %s\n' "$*" >&2; exit 1; }
+
+current_profile() {
+  if [ ! -L "$CURRENT_LINK" ]; then
+    die "$CURRENT_LINK không phải symlink — cây config chưa đúng chuẩn"
+  fi
+  basename "$(readlink "$CURRENT_LINK")"
+}
+
+check_name() {
+  case "$1" in
+    ""|*/*|.*) die "tên profile không hợp lệ: '$1'" ;;
+  esac
+}
+
+# Parse toàn bộ profile trong một file tạm, không chạm session đang chạy.
+verify_profile() {
+  local dir="$1" name tmp out
+  name="$(basename "$dir")"
+
+  [ -d "$dir" ] || die "không có profile: $name"
+  if ! find "$dir" -maxdepth 1 -name '*.conf' -print -quit | grep -q .; then
+    die "profile '$name' không có file .conf nào"
+  fi
+
+  tmp="$(mktemp "${TMPDIR:-/tmp}/hypr-profile-verify.XXXXXX.conf")"
+  printf 'source = %s/*.conf\n' "$dir" >"$tmp"
+
+  if ! out="$(Hyprland --verify-config -c "$tmp" 2>&1)"; then
+    rm -f "$tmp"
+    printf '%s\n' "$out" | sed -n '/Config parsing result/,$p' >&2
+    die "profile '$name' lỗi config, không switch"
+  fi
+  rm -f "$tmp"
+}
+
+cmd_list() {
+  local active dir name n
+  active="$(current_profile)"
+  for dir in "$PROFILE_DIR"/*/; do
+    [ -d "$dir" ] || continue
+    name="$(basename "$dir")"
+    n="$(find "$dir" -maxdepth 1 -name '*.conf' | wc -l)"
+    if [ "$name" = "$active" ]; then
+      printf '* %-16s %s file\n' "$name" "$n"
+    else
+      printf '  %-16s %s file\n' "$name" "$n"
+    fi
+  done
+}
+
+cmd_use() {
+  local name="" no_restart=0 dir p errs
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -n|--no-restart) no_restart=1 ;;
+      -*) die "flag không hợp lệ: $1" ;;
+      *)  [ -z "$name" ] || die "chỉ nhận một tên profile"
+          name="$1" ;;
+    esac
+    shift
+  done
+  [ -n "$name" ] || die "dùng: hypr-profile use <name> [--no-restart]"
+  check_name "$name"
+
+  dir="$PROFILE_DIR/$name"
+  verify_profile "$dir"
+
+  ln -sfn "profiles/$name" "$CURRENT_LINK"
+
+  if [ "$no_restart" -eq 0 ] && [ "${#RESTART_PROCS[@]}" -gt 0 ]; then
+    for p in "${RESTART_PROCS[@]}"; do pkill -x "$p" 2>/dev/null || true; done
+  fi
+
+  # reload đầy đủ, không dùng config-only: profile có thể đổi monitor=
+  "$HYPRCTL" reload >/dev/null
+
+  if [ "$no_restart" -eq 0 ] && [ "${#RESTART_PROCS[@]}" -gt 0 ]; then
+    for p in "${RESTART_PROCS[@]}"; do "$HYPRCTL" dispatch exec "$p" >/dev/null; done
+  fi
+
+  errs="$("$HYPRCTL" configerrors)"
+  if [ -n "$errs" ]; then
+    printf 'reload xong nhưng có lỗi config:\n%s\n' "$errs" >&2
+    return 1
+  fi
+
+  printf 'profile: %s\n' "$name"
+}
+
+cmd_new() {
+  local name="${1:-}" src="$PROFILE_DIR/mine"
+  [ -n "$name" ] || die "dùng: hypr-profile new <name>"
+  check_name "$name"
+  [ -d "$src" ] || die "không có profile 'mine' để làm bản gốc"
+  if [ -e "$PROFILE_DIR/$name" ]; then
+    die "profile đã tồn tại: $name"
+  fi
+  cp -a "$src" "$PROFILE_DIR/$name"
+  printf 'tạo %s (copy từ mine). Sửa file, rồi: hypr-profile use %s\n' "$PROFILE_DIR/$name" "$name"
+}
+
+usage() {
+  cat <<'EOF'
+hypr-profile — đổi bộ config Hyprland
+
+  hypr-profile list              liệt kê profile, dấu * là đang dùng
+  hypr-profile current           in tên profile hiện tại
+  hypr-profile use <name>        verify rồi switch (--no-restart: không đụng bar)
+  hypr-profile new <name>        tạo profile mới copy từ 'mine'
+
+Cấu trúc:
+  hypr/hyprland.conf             entrypoint, source current/*.conf
+  hypr/profiles/<name>/*.conf    nội dung profile
+  hypr/current -> profiles/<name>
+
+Sửa file trong profile đang dùng thì Hyprland tự reload (inotify).
+Đổi profile thì cần script vì đường dẫn glob đã đổi.
+EOF
+}
+
+case "${1:-}" in
+  list|ls)    shift; cmd_list ;;
+  current)    shift; current_profile ;;
+  use)        shift; cmd_use "$@" ;;
+  new)        shift; cmd_new "$@" ;;
+  -h|--help|help|"") usage ;;
+  *)          die "lệnh không hợp lệ: $1 (thử --help)" ;;
+esac
