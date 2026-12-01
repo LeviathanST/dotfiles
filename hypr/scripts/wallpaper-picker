@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Wallpaper carousel: thẻ đang chọn to và có màu, hai bên xám và nhỏ dần.
+
+Một canvas duy nhất, trượt có animation. Click thẻ để chọn, ←/→ di chuyển,
+lăn chuột cũng đổi thẻ, Enter áp, Esc huỷ.
+
+Đọc WALL_DIR (env), in đường dẫn file được chọn ra stdout.
+"""
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import warnings
+from concurrent.futures import ThreadPoolExecutor
+
+import cairo
+import gi
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+
+WALL_DIR = os.path.abspath(
+    os.path.expanduser(os.environ.get("WALL_DIR", "~/Downloads/wallpapers"))
+)
+CACHE_HOME = os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache"))
+THUMB_DIR = os.path.join(CACHE_HOME, "hypr", "wallthumbs")
+STATE = os.path.join(CACHE_HOME, "hypr", "wallpaper.current")
+
+EXTS = (".jpg", ".jpeg", ".png", ".webp")
+THUMB_W, THUMB_H = 320, 180
+
+WIN_W, WIN_H = 660, 220
+TILE_W, TILE_H = 200, 160
+SPACING = 148
+SKEW = 28
+MAX_DIST = 2.2
+FONT_SIZE = 14
+
+GOLD = (0.784, 0.667, 0.431)   # C8AA6E
+CREAM = (0.941, 0.902, 0.824)  # F0E6D2
+
+
+def magick_bin():
+    for p in (
+        shutil.which("magick"),
+        os.path.expanduser("~/.local/state/nix/profiles/dotfiles/bin/magick"),
+        "/usr/bin/magick",
+    ):
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def list_walls():
+    if not os.path.isdir(WALL_DIR):
+        return []
+    out = []
+    for root, _, files in os.walk(WALL_DIR):
+        for name in files:
+            if name.lower().endswith(EXTS):
+                out.append(os.path.join(root, name))
+    return sorted(out)
+
+
+def pretty(path):
+    stem = os.path.splitext(os.path.basename(path))[0]
+    return stem.replace("-", " ").replace("_", " ").upper()
+
+
+def current_wall():
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            return os.path.abspath(f.read().strip())
+    except OSError:
+        return ""
+
+
+def thumb_for(path, magick):
+    try:
+        src_mtime = os.path.getmtime(path)
+    except OSError:
+        return None
+
+    key = hashlib.sha1(path.encode()).hexdigest()[:16]
+    out = os.path.join(THUMB_DIR, key + ".png")
+    if os.path.exists(out) and os.path.getmtime(out) >= src_mtime:
+        return out
+    if not magick:
+        return path
+
+    os.makedirs(THUMB_DIR, exist_ok=True)
+    tmp = out + ".tmp.png"
+    try:
+        r = subprocess.run(
+            [
+                magick, path, "-auto-orient",
+                "-thumbnail", f"{THUMB_W}x{THUMB_H}^",
+                "-gravity", "center",
+                "-extent", f"{THUMB_W}x{THUMB_H}",
+                "-strip", tmp,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+        )
+        if r.returncode != 0:
+            return path
+        os.replace(tmp, out)
+        return out
+    except (subprocess.SubprocessError, OSError):
+        return path
+
+
+def cover_pixbuf(path, w, h):
+    pb = GdkPixbuf.Pixbuf.new_from_file(path)
+    scale = max(w / pb.get_width(), h / pb.get_height())
+    nw = max(w, int(pb.get_width() * scale + 0.5))
+    nh = max(h, int(pb.get_height() * scale + 0.5))
+    pb = pb.scale_simple(nw, nh, GdkPixbuf.InterpType.BILINEAR)
+    ox = (pb.get_width() - w) // 2
+    oy = (pb.get_height() - h) // 2
+    return pb.new_subpixbuf(ox, oy, w, h)
+
+
+def gray_pixbuf(pb):
+    out = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, pb.get_width(), pb.get_height())
+    pb.saturate_and_pixelate(out, 0.0, False)
+    return out
+
+
+def fit_text(cr, text, max_w, size):
+    cr.set_font_size(size)
+    if cr.text_extents(text).width <= max_w:
+        return text
+    while text:
+        text = text[:-1]
+        if cr.text_extents(text + "…").width <= max_w:
+            return text + "…"
+    return ""
+
+
+class Picker(Gtk.Application):
+    def __init__(self):
+        super().__init__(
+            application_id="dev.hypr.wallpaperpicker",
+            flags=Gio.ApplicationFlags.NON_UNIQUE,
+        )
+        self.selected = None
+        self.executor = ThreadPoolExecutor(max_workers=4)
+        self.magick = magick_bin()
+        self.files = []
+        self.pix = {}          # path -> (color, gray)
+        self.index = 0
+        self.active_index = -1
+        self.pos = 0.0
+        self.anim_id = 0
+        self.hit = []
+        self.area = None
+
+    # -- setup ------------------------------------------------------------
+    def do_activate(self):
+        provider = Gtk.CssProvider()
+        provider.load_from_data(b"window { background-color: transparent; }")
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(),
+            provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
+        )
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
+
+        win = Gtk.ApplicationWindow(application=self, title="Wallpaper")
+        win.set_decorated(False)
+        win.set_resizable(False)
+        win.set_default_size(WIN_W, WIN_H)
+
+        self.area = Gtk.DrawingArea()
+        self.area.set_draw_func(self.draw)
+        win.set_child(self.area)
+
+        click = Gtk.GestureClick()
+        click.connect("pressed", self.on_click)
+        self.area.add_controller(click)
+
+        scroll = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL)
+        scroll.connect("scroll", self.on_scroll)
+        self.area.add_controller(scroll)
+
+        keyctl = Gtk.EventControllerKey()
+        keyctl.connect("key-pressed", self.on_key)
+        win.add_controller(keyctl)
+
+        self.files = list_walls()
+        active = current_wall()
+        for i, f in enumerate(self.files):
+            if os.path.abspath(f) == active:
+                self.active_index = i
+                self.index = i
+                break
+        self.pos = float(self.index)
+
+        for path in self.files:
+            fut = self.executor.submit(self.make_pixbufs, path)
+            fut.add_done_callback(lambda f, p=path: GLib.idle_add(self.store_pixbufs, p, f))
+
+        win.present()
+
+    def make_pixbufs(self, path):
+        thumb = thumb_for(path, self.magick) or path
+        color = cover_pixbuf(thumb, TILE_W, TILE_H)
+        return color, gray_pixbuf(color)
+
+    def store_pixbufs(self, path, fut):
+        try:
+            self.pix[path] = fut.result()
+        except Exception:
+            return False
+        if self.area:
+            self.area.queue_draw()
+        return False
+
+    # -- animation --------------------------------------------------------
+    def move_to(self, idx):
+        if not self.files:
+            return
+        idx = max(0, min(len(self.files) - 1, idx))
+        if idx == self.index:
+            return
+        self.index = idx
+        if not self.anim_id:
+            self.anim_id = GLib.timeout_add(16, self.tick)
+
+    def tick(self):
+        target = float(self.index)
+        delta = target - self.pos
+        if abs(delta) < 0.02:
+            self.pos = target
+            self.area.queue_draw()
+            self.anim_id = 0
+            return False
+        self.pos += delta * 0.22
+        self.area.queue_draw()
+        return True
+
+    # -- vẽ ---------------------------------------------------------------
+    def draw(self, _area, cr, w, h):
+        cr.set_source_rgba(0, 0, 0, 0)
+        cr.paint()
+
+        cx, cy = w / 2, h / 2
+        self.hit = []
+
+        order = sorted(range(len(self.files)), key=lambda i: abs(i - self.pos), reverse=True)
+        for i in order:
+            d = abs(i - self.pos)
+            if d > MAX_DIST:
+                continue
+            scale = max(0.55, 1.0 - 0.14 * d)
+            x = cx + (i - self.pos) * SPACING - (TILE_W * scale) / 2
+            y = cy - (TILE_H * scale) / 2
+            self.draw_card(cr, i, x, y, scale, d)
+            self.hit.append((i, x, y, TILE_W * scale, TILE_H * scale))
+
+    def draw_card(self, cr, i, x, y, scale, dist):
+        focused = i == self.index
+        data = self.pix.get(self.files[i])
+        opacity = max(0.50, 1.0 - 0.16 * dist)
+
+        cr.save()
+        cr.translate(x, y)
+        cr.scale(scale, scale)
+
+        def tile_path():
+            cr.new_path()
+            cr.move_to(SKEW, 0)
+            cr.line_to(TILE_W, 0)
+            cr.line_to(TILE_W - SKEW, TILE_H)
+            cr.line_to(0, TILE_H)
+            cr.close_path()
+
+        cr.save()
+        tile_path()
+        cr.clip()
+        cr.set_source_rgba(0, 0, 0, 0.92 if not focused else 1.0)
+        cr.paint()
+
+        if data:
+            src = data[0] if focused else data[1]
+            Gdk.cairo_set_source_pixbuf(cr, src, 0, 0)
+            cr.paint_with_alpha(opacity)
+
+        # Gradient đáy để chữ nổi trên ảnh.
+        grad = cairo.LinearGradient(0, TILE_H * 0.45, 0, TILE_H)
+        grad.add_color_stop_rgba(0, 0, 0, 0, 0)
+        grad.add_color_stop_rgba(1, 0, 0, 0, 0.9)
+        cr.set_source(grad)
+        cr.rectangle(0, TILE_H * 0.45, TILE_W, TILE_H * 0.55)
+        cr.fill()
+        cr.restore()
+
+        # Viền.
+        tile_path()
+        if focused:
+            cr.set_source_rgba(*GOLD, 1.0)
+            cr.set_line_width(2.0)
+        else:
+            cr.set_source_rgba(1, 1, 1, 0.10)
+            cr.set_line_width(1.2)
+        cr.stroke()
+
+        # Chấm vàng: wallpaper đang dùng.
+        if i == self.active_index:
+            cr.set_source_rgba(*GOLD, 1.0)
+            cr.arc(TILE_W - SKEW - 12, 14, 4, 0, 6.2832)
+            cr.fill()
+
+        # Tên: shadow trước, chữ sau.
+        if scale > 0.80:
+            cr.select_font_face("Sans", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+            text = fit_text(cr, pretty(self.files[i]), TILE_W - SKEW - 24, FONT_SIZE)
+            if text:
+                ext = cr.text_extents(text)
+                tx = (TILE_W - SKEW) / 2 - ext.width / 2
+                ty = TILE_H - 14
+                cr.move_to(tx + 1, ty + 1)
+                cr.set_source_rgba(0, 0, 0, 0.95)
+                cr.show_text(text)
+                cr.move_to(tx, ty)
+                cr.set_source_rgba(*CREAM, min(1.0, opacity + 0.2))
+                cr.show_text(text)
+
+        cr.restore()
+
+    # -- input ------------------------------------------------------------
+    def on_click(self, _gesture, _n, x, y):
+        # Duyệt ngược để thẻ vẽ sau (gần tâm hơn) được ưu tiên.
+        for i, x0, y0, w0, h0 in reversed(self.hit):
+            if x0 <= x <= x0 + w0 and y0 <= y <= y0 + h0:
+                if i == self.index:
+                    self.selected = self.files[i]
+                    self.quit()
+                else:
+                    self.move_to(i)
+                return
+
+    def on_scroll(self, _ctrl, _dx, dy):
+        self.move_to(self.index + (1 if dy > 0 else -1))
+        return True
+
+    def on_key(self, _ctrl, keyval, _code, _state):
+        if keyval == Gdk.KEY_Escape:
+            self.quit()
+            return True
+        if keyval in (Gdk.KEY_Left, Gdk.KEY_h):
+            self.move_to(self.index - 1)
+            return True
+        if keyval in (Gdk.KEY_Right, Gdk.KEY_l):
+            self.move_to(self.index + 1)
+            return True
+        if keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and self.files:
+            self.selected = self.files[self.index]
+            self.quit()
+            return True
+        return False
+
+
+def main():
+    app = Picker()
+    app.run([sys.argv[0]])
+    if app.selected:
+        print(app.selected)
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

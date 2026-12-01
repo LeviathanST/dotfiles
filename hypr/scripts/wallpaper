@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Đổi wallpaper với transition của awww (tên mới của swww).
+#
+#   wallpaper pick        chọn bằng fuzzel
+#   wallpaper next        ảnh kế tiếp (vòng lại đầu)
+#   wallpaper random      ngẫu nhiên, grow từ điểm bất kỳ
+#   wallpaper set <file>  đặt một file cụ thể
+#   wallpaper restore     khôi phục ảnh cuối, không transition (dùng lúc login)
+#   wallpaper daemon      chỉ bật awww-daemon
+#   wallpaper list        liệt kê ảnh tìm thấy
+#
+# Tinh chỉnh bằng env: WALL_DIR, WALL_T_TYPE, WALL_T_DUR, WALL_T_FPS,
+#                      WALL_T_BEZIER, WALL_T_POS, WALL_T_ANGLE
+set -euo pipefail
+
+SELF_DIR="$(cd -- "$(dirname -- "$(readlink -f "$0")")" && pwd)"
+
+WALL_DIR="${WALL_DIR:-$HOME/Downloads/wallpapers}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/hypr"
+STATE="$CACHE_DIR/wallpaper.current"
+
+# grow từ giữa: tròn lan ra, không chói. 1.1s @ 90fps, ease-in-out.
+T_TYPE="${WALL_T_TYPE:-grow}"
+T_DUR="${WALL_T_DUR:-1.1}"
+T_FPS="${WALL_T_FPS:-90}"
+T_BEZIER="${WALL_T_BEZIER:-0.65,0,0.35,1}"
+T_POS="${WALL_T_POS:-center}"
+T_ANGLE="${WALL_T_ANGLE:-45}"
+
+die() { printf 'lỗi: %s\n' "$*" >&2; exit 1; }
+
+# awww/fuzzel nằm trong nix profile riêng, mà PATH của session Hyprland
+# không chắc có. Tự dò, không phụ thuộc PATH.
+NIX_PROFILE="${DOTFILES_NIX_PROFILE:-$HOME/.local/state/nix/profiles/dotfiles}"
+
+find_bin() {
+  local name="$1" p
+  if p="$(command -v "$name" 2>/dev/null)"; then printf '%s\n' "$p"; return 0; fi
+  for p in "$NIX_PROFILE/bin/$name" "$HOME/.nix-profile/bin/$name"; do
+    [ -x "$p" ] && { printf '%s\n' "$p"; return 0; }
+  done
+  return 1
+}
+
+AWWW="$(find_bin awww)" || die "không thấy awww. Cài: nix profile add nixpkgs#awww"
+AWWW_DAEMON="$(find_bin awww-daemon)" || die "không thấy awww-daemon"
+FUZZEL="$(find_bin fuzzel || true)"
+
+ensure_daemon() {
+  if "$AWWW" query >/dev/null 2>&1; then return 0; fi
+  setsid -f "$AWWW_DAEMON" >/dev/null 2>&1 || true
+  local i
+  for i in $(seq 1 100); do
+    "$AWWW" query >/dev/null 2>&1 && return 0
+    sleep 0.05
+  done
+  die "awww-daemon không lên sau 5 giây"
+}
+
+# In đường dẫn tuyệt đối, mỗi dòng một ảnh, đã sort.
+list_walls() {
+  [ -d "$WALL_DIR" ] || die "không có thư mục $WALL_DIR"
+  find "$WALL_DIR" -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+       -o -iname '*.webp' -o -iname '*.gif' \) \
+    -print0 | sort -z | tr '\0' '\n'
+}
+
+apply() {
+  local file="$1" type="$2" pos="$3"
+  [ -f "$file" ] || die "không thấy file: $file"
+  ensure_daemon
+  "$AWWW" img "$file" \
+    --resize crop \
+    --transition-type "$type" \
+    --transition-duration "$T_DUR" \
+    --transition-fps "$T_FPS" \
+    --transition-bezier "$T_BEZIER" \
+    --transition-pos "$pos" \
+    --transition-angle "$T_ANGLE"
+  mkdir -p "$CACHE_DIR"
+  printf '%s\n' "$file" >"$STATE"
+}
+
+cmd_pick() {
+  local picked rc listfile rel choice
+
+  # Picker chính: carousel GTK4 có preview.
+  if [ -x "$SELF_DIR/wallpaper-picker" ] &&
+     python3 -c 'import gi; gi.require_version("Gtk", "4.0")' 2>/dev/null; then
+    local out pid i
+    out="$(mktemp)"
+    WALL_DIR="$WALL_DIR" python3 "$SELF_DIR/wallpaper-picker" >"$out" &
+    pid=$!
+
+    # Đợi cửa sổ map rồi ép focus: cửa sổ mới không tự nhận focus
+    # khi process cha không có activation token.
+    for i in $(seq 1 60); do
+      if hyprctl clients -j 2>/dev/null | grep -q 'dev\.hypr\.wallpaperpicker'; then
+        break
+      fi
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.05
+    done
+    hyprctl dispatch focuswindow 'class:^(dev\.hypr\.wallpaperpicker)$' >/dev/null 2>&1 || true
+
+    wait "$pid" 2>/dev/null || true
+    picked="$(cat "$out")"
+    rm -f "$out"
+
+    [ -n "$picked" ] || exit 0
+    apply "$picked" "$T_TYPE" "$T_POS"
+    return
+  fi
+
+  # Fallback: fuzzel (không preview). Dùng file tạm vì fuzzel bản này
+  # thoát với exit 2 khi stdin là pipe.
+  [ -n "$FUZZEL" ] || die "không thấy picker nào: cần python3+GTK4 hoặc fuzzel"
+  rel="$(cd "$WALL_DIR" && find . -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \
+       -o -iname '*.webp' -o -iname '*.gif' \) \
+    | sed 's|^\./||' | sort)"
+  [ -n "$rel" ] || die "không có ảnh nào trong $WALL_DIR"
+
+  listfile="$(mktemp)"
+  printf '%s\n' "$rel" >"$listfile"
+  choice="$("$FUZZEL" --dmenu --prompt 'Wallpaper  ' --lines 12 --width 60 \
+    --placeholder "$WALL_DIR" <"$listfile")" && rc=0 || rc=$?
+  rm -f "$listfile"
+
+  case "$rc" in
+    0) ;;
+    1) exit 0 ;;
+    *) die "fuzzel lỗi (exit $rc)" ;;
+  esac
+  [ -n "$choice" ] || exit 0
+  apply "$WALL_DIR/$choice" "$T_TYPE" "$T_POS"
+}
+
+cmd_next() {
+  local list current idx total next
+  list="$(list_walls)"
+  [ -n "$list" ] || die "không có ảnh nào trong $WALL_DIR"
+  total="$(printf '%s\n' "$list" | wc -l)"
+
+  idx=0
+  if [ -f "$STATE" ]; then
+    current="$(cat "$STATE")"
+    idx="$(printf '%s\n' "$list" | grep -nxF -- "$current" | cut -d: -f1 || true)"
+    [ -n "$idx" ] || idx=0
+  fi
+
+  next=$(( (idx % total) + 1 ))
+  apply "$(printf '%s\n' "$list" | sed -n "${next}p")" "$T_TYPE" "$T_POS"
+}
+
+cmd_random() {
+  local pick pos
+  pick="$(list_walls | shuf -n1)"
+  [ -n "$pick" ] || die "không có ảnh nào trong $WALL_DIR"
+  # grow từ một điểm ngẫu nhiên: tự tính pos thay vì dựa vào alias 'any'
+  pos="$(printf '0.%02d,0.%02d' $((RANDOM % 100)) $((RANDOM % 100)))"
+  apply "$pick" "$T_TYPE" "$pos"
+}
+
+cmd_restore() {
+  [ -f "$STATE" ] || return 0
+  local file
+  file="$(cat "$STATE")"
+  [ -f "$file" ] || return 0
+  # none = simple + step 255: đổi ngay, không nháy lúc login.
+  apply "$file" none "center"
+}
+
+usage() {
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+case "${1:-}" in
+  pick)     cmd_pick ;;
+  next)     cmd_next ;;
+  random)   cmd_random ;;
+  set)      [ -n "${2:-}" ] || die "dùng: wallpaper set <file>"
+            apply "$2" "$T_TYPE" "$T_POS" ;;
+  restore)  cmd_restore ;;
+  daemon)   ensure_daemon ;;
+  list)     list_walls ;;
+  -h|--help|"") usage ;;
+  *)        die "lệnh không hợp lệ: $1 (thử --help)" ;;
+esac
