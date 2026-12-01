@@ -1,4 +1,5 @@
 **/.git
+.ccsm
 unityhub/
 unity3d/
 Unity/
@@ -9,3 +10,30 @@ mimeapps.list
 dconf
 pulse/
 pavucontrol.ini
+
+# app data, không phải dotfile
+__pycache__/
+Antigravity/
+antigravity/
+aseprite/
+astro/
+banyancode/
+baro/
+Blockbench/
+chromium/
+com.itneverends.game/
+godot/
+Hacknet/
+herdr/
+herdr-auto-title/
+HytaleNodeEditor/
+itneverends-electron/
+JetBrains/
+libresprite/
+microsoft-edge/
+Mullvad VPN/
+nextjs-nodejs/
+ngrok/
+Pixi/
+React Native DevTools/
+StardewValley/
