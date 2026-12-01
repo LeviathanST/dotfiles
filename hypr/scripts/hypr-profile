@@ -7,7 +7,9 @@ set -euo pipefail
 
 HYPR_DIR="${HYPR_DIR:-$HOME/.config/hypr}"
 PROFILE_DIR="$HYPR_DIR/profiles"
-CURRENT_LINK="$HYPR_DIR/current"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/hypr"
+CURRENT_LINK="$STATE_DIR/current"
+DEFAULT_PROFILE="mine"
 HYPRCTL="${HYPRCTL:-hyprctl}"
 
 # Process thuộc về profile và cần chạy lại sau khi đổi (bar, wallpaper).
@@ -17,10 +19,16 @@ RESTART_PROCS=()
 
 die() { printf 'lỗi: %s\n' "$*" >&2; exit 1; }
 
+ensure_current() {
+  if [ -L "$CURRENT_LINK" ]; then return 0; fi
+  [ -d "$PROFILE_DIR/$DEFAULT_PROFILE" ] ||
+    die "không có profile mặc định '$DEFAULT_PROFILE' trong $PROFILE_DIR"
+  mkdir -p "$STATE_DIR"
+  ln -sfn "$PROFILE_DIR/$DEFAULT_PROFILE" "$CURRENT_LINK"
+}
+
 current_profile() {
-  if [ ! -L "$CURRENT_LINK" ]; then
-    die "$CURRENT_LINK không phải symlink — cây config chưa đúng chuẩn"
-  fi
+  ensure_current
   basename "$(readlink "$CURRENT_LINK")"
 }
 
@@ -83,7 +91,8 @@ cmd_use() {
   dir="$PROFILE_DIR/$name"
   verify_profile "$dir"
 
-  ln -sfn "profiles/$name" "$CURRENT_LINK"
+  mkdir -p "$STATE_DIR"
+  ln -sfn "$PROFILE_DIR/$name" "$CURRENT_LINK"
 
   if [ "$no_restart" -eq 0 ] && [ "${#RESTART_PROCS[@]}" -gt 0 ]; then
     for p in "${RESTART_PROCS[@]}"; do pkill -x "$p" 2>/dev/null || true; done
@@ -127,9 +136,9 @@ hypr-profile — đổi bộ config Hyprland
   hypr-profile new <name>        tạo profile mới copy từ 'mine'
 
 Cấu trúc:
-  hypr/hyprland.conf             entrypoint, source current/*.conf
-  hypr/profiles/<name>/*.conf    nội dung profile
-  hypr/current -> profiles/<name>
+  hypr/hyprland.conf                  entrypoint, source state/current/*.conf
+  hypr/profiles/<name>/*.conf         nội dung profile
+  ~/.local/state/hypr/current -> ...  con trỏ profile, nằm ngoài git
 
 Sửa file trong profile đang dùng thì Hyprland tự reload (inotify).
 Đổi profile thì cần script vì đường dẫn glob đã đổi.
