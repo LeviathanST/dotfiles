@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hypr-profile — đổi qua lại giữa các bộ config Hyprland.
 #
-# Mỗi profile là một thư mục phẳng chứa *.conf, được load theo thứ tự alphabet.
+# Mỗi profile là một thư mục phẳng chứa *.lua, init.lua load theo thứ tự alphabet.
 # Biến đặt trước (00-) để file sau dùng được, bind đặt trước khi cần override.
 set -euo pipefail
 
@@ -40,23 +40,22 @@ check_name() {
 
 # Parse toàn bộ profile trong một file tạm, không chạm session đang chạy.
 verify_profile() {
-  local dir="$1" name tmp out
+  local dir="$1" name out
   name="$(basename "$dir")"
 
   [ -d "$dir" ] || die "không có profile: $name"
-  if ! find "$dir" -maxdepth 1 -name '*.conf' -print -quit | grep -q .; then
-    die "profile '$name' không có file .conf nào"
-  fi
+  [ -f "$dir/init.lua" ] || die "profile '$name' thiếu init.lua"
 
-  tmp="$(mktemp "${TMPDIR:-/tmp}/hypr-profile-verify.XXXXXX.conf")"
-  printf 'source = %s/*.conf\n' "$dir" >"$tmp"
-
-  if ! out="$(Hyprland --verify-config -c "$tmp" 2>&1)"; then
-    rm -f "$tmp"
+  if ! out="$(Hyprland --verify-config -c "$dir/init.lua" 2>&1)"; then
     printf '%s\n' "$out" | sed -n '/Config parsing result/,$p' >&2
     die "profile '$name' lỗi config, không switch"
   fi
-  rm -f "$tmp"
+
+  # Hyprland trả exit 0 dù config có lỗi key; đọc thẳng phần kết quả
+  if ! printf '%s\n' "$out" | sed -n '/Config parsing result/,$p' | grep -qx 'config ok'; then
+    printf '%s\n' "$out" | sed -n '/Config parsing result/,$p' >&2
+    die "profile '$name' lỗi config, không switch"
+  fi
 }
 
 cmd_list() {
@@ -65,7 +64,7 @@ cmd_list() {
   for dir in "$PROFILE_DIR"/*/; do
     [ -d "$dir" ] || continue
     name="$(basename "$dir")"
-    n="$(find "$dir" -maxdepth 1 -name '*.conf' | wc -l)"
+    n="$(find "$dir" -maxdepth 1 -name '*.lua' | wc -l)"
     if [ "$name" = "$active" ]; then
       printf '* %-16s %s file\n' "$name" "$n"
     else
@@ -136,8 +135,8 @@ hypr-profile — đổi bộ config Hyprland
   hypr-profile new <name>        tạo profile mới copy từ 'mine'
 
 Cấu trúc:
-  hypr/hyprland.conf                  entrypoint, source state/current/*.conf
-  hypr/profiles/<name>/*.conf         nội dung profile
+  hypr/hyprland.lua                   entrypoint, loadfile state/current/init.lua
+  hypr/profiles/<name>/*.lua          nội dung profile, init.lua load theo alphabet
   ~/.local/state/hypr/current -> ...  con trỏ profile, nằm ngoài git
 
 Sửa file trong profile đang dùng thì Hyprland tự reload (inotify).
