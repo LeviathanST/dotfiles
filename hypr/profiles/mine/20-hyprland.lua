@@ -8,6 +8,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper daemon")
     hl.exec_cmd("~/.config/hypr/scripts/wallpaper restore")
     hl.exec_cmd("fcitx5 -d")
+    -- Dashboard overlay. Chạy nền, không hiện gì tới khi bind gọi toggle.
+    hl.exec_cmd("qs -n -d -c dashboard")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 end)
 
@@ -162,4 +164,12 @@ hl.layer_rule({
     name  = "blur-kitty",
     match = { namespace = "kitty" },
     blur  = true,
+})
+
+-- Layer rule: panel tự chạy animation, tắt animation của compositor để nó
+-- không kéo giãn surface chồng lên lúc trượt vào.
+hl.layer_rule({
+    name  = "dashboard-native-motion",
+    match = { namespace = "qs:dashboard" },
+    no_anim = true,
 })

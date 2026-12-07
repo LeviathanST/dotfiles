@@ -15,6 +15,9 @@ hl.bind(mod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mod .. " + S", hl.dsp.exec_cmd("grim - | swappy -f -"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
 
+-- Dashboard overlay (quickshell). qs phải chạy sẵn từ autostart.
+hl.bind(mod .. " + Tab", hl.dsp.exec_cmd("qs -c dashboard ipc call dashboard toggle"))
+
 -- Window functionalities
 hl.bind(mod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mod .. " + SHIFT + J", hl.dsp.layout("togglesplit")) -- dwindle
