@@ -132,6 +132,13 @@ PanelWindow {
         }
     }
 
-    // blur exactly where the card is, updated every frame
-    BackgroundEffect.blurRegion: Region { item: card }
+    // blur exactly where the card is, updated every frame - but only once the
+    // panel is actually running. Binding it at map time makes the compositor
+    // blur the whole surface for a frame, which reads as a flash.
+    Region {
+        id: blurRegion
+        item: card
+    }
+
+    BackgroundEffect.blurRegion: root.shown ? blurRegion : null
 }

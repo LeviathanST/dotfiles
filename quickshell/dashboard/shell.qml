@@ -3,6 +3,7 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 import "components"
@@ -21,6 +22,11 @@ ShellRoot {
     property bool mounted: false
     property bool pendingOpen: false
     property int tab: 0
+
+    // name of the screen the panel was opened on; it stays there if focus
+    // moves away. Stored by name because ShellScreen objects are recreated
+    // whenever the monitor layout changes.
+    property string target: ""
 
     property var sys: ({})
     property var dsk: ({ "disks": [], "growth": [], "snapshots": 0, "last": "" })
@@ -104,6 +110,19 @@ ShellRoot {
     }
 
     // ---- state machine ----
+    // the screen holding focus right now, with a fallback so a stale monitor
+    // map can never leave the panel with nothing to attach to
+    function focusedScreenName() {
+        const fm = Hyprland.focusedMonitor
+        const screens = Quickshell.screens
+        if (fm !== null) {
+            for (let i = 0; i < screens.length; i++) {
+                if (Hyprland.monitorFor(screens[i]) === fm) return screens[i].name
+            }
+        }
+        return screens.length > 0 ? screens[0].name : ""
+    }
+
     function enter() {
         shell.pendingOpen = false
         openGuard.stop()
@@ -113,6 +132,8 @@ ShellRoot {
 
     function open() {
         if (shell.shown) return
+        // pin to the monitor that has focus at open time
+        shell.target = focusedScreenName()
         // resolve the palette first so the first frame is already themed
         shell.pendingOpen = true
         paletteProc.running = true
@@ -137,11 +158,15 @@ ShellRoot {
             required property var modelData
             screen: modelData
 
+            // pinned to the screen chosen at open time, not the focused one
+            readonly property bool active: shell.target !== ""
+                && modelData.name === shell.target
+
             palette: shell.pal
             panelWidth: 560
             panelHeight: 560
-            shown: shell.shown
-            mounted: shell.mounted
+            shown: shell.shown && active
+            mounted: shell.mounted && active
             settleMs: shell.settleMs
 
             onRequestClose: shell.close()
