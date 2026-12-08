@@ -1,0 +1,39 @@
+# Only our own files are tracked. Herdr rewrites the rest on every start.
+
+# Written by Herdr on start.
+AGENTS.md
+*.d.ts
+jsconfig.json
+*.sock
+*.error
+frame/
+icons/
+installed.json
+update-notes.json
+update-notes-media/
+telemetry/
+data/
+seen.json
+view.json
+window.json
+windows.json
+shared.json
+
+# App state and every pre-change copy.
+layouts/.state/
+*.bak-*
+*.old-*
+*-edited*
+*.reset-*
+
+# Herdr's own layouts and mods are replaced whole on start.
+layouts/main.json
+layouts/terminals.json
+layouts/win98.json
+layouts/win98.svg
+mods/*
+!mods/attention/
+
+# Shipped themes are upgraded in place.
+themes/atom-one-dark.json
+themes/win98.json

@@ -1,0 +1,59 @@
+# This setup
+
+Notes on this machine's Herdr app home, for agents. Herdr never writes this
+file. Written 2026-12-08.
+
+## Look
+
+- Theme `tokyo-night` (`themes/tokyo-night.json`), ported from the old TUI's
+  `[theme] name`. Background `#1a1b26`, selection `#33467c` (the TUI's
+  `active_row_bg`). `settings.json` sets `"theme": "tokyo-night"` and
+  `appearance: "dark"`.
+- Zoom 1.3.
+
+## Layout
+
+- `layouts/mine.json` is active. It is the personal copy, cloned from `main`
+  v0.1.20. Do not edit `layouts/main.json`, `terminals.json` or `win98.json`:
+  Herdr restores them on start.
+- `mine` adds one node: `id: attention`, a `block` for mod `attention`, inside
+  `work-bottom` (an 8 px row that was already empty). It exists so that mod has
+  a shown copy and can receive a key. See Keys.
+
+## Keys
+
+`keys.json` is entirely ours now: once edited, upstream defaults are no longer
+merged in, so compare against a release's defaults by hand.
+
+- Tabs: `ctrl-shift-h` / `ctrl-shift-l`, matching `~/.config/ghostty/config:12-13`.
+- Agents: `ctrl-shift-j` / `ctrl-shift-k`.
+- Panes: `alt-arrows`. Swap: `alt-shift-hjkl`. `alt-hjkl` is deliberately unbound.
+- Picker: `ctrl-shift-g` (moved off `ctrl-shift-k`). Layout switch: `ctrl-shift-m`.
+- Rename: `alt-r` renames the tab (`f2` still does). `shift-f2` renames the space.
+- `alt-n` is in the `global` section: jump to the next agent that is `blocked`
+  or `done`, in the agents list order, wrapping, never the agent you are on.
+  It is in `global`, not `mod:attention`, because a `mod:<name>` section only
+  applies while that mod has the keyboard, and this mod has no view. A key that
+  a headless mod must hear belongs in `global`.
+  When no other agent needs you it shows a toast, so the key is never silent.
+  Needs the `mine` layout dock; without it the key has nothing to reach.
+
+## Mods
+
+- `mods/attention` is ours: `main.js` renders nothing and waits on
+  `nextCommand()` for `next` / `prev`, then runs `agent.focus`.
+  `mod.json` adds a palette entry, "Jump to the next agent needing you", as a
+  fallback path for the same command.
+- Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
+  `mod.clone` before changing one.
+
+## Backups
+
+`keys.json.bak-2026-12-08*`, `settings.json.bak-2026-12-08` and
+`layouts/main.json.bak-2026-12-08` are pre-change copies. Git ignores them.
+
+## Left behind in the old TUI config
+
+`~/.config/herdr/config.toml` had plugin actions (reviewr, herdr-radar,
+attention), `ui.*` look settings, sidebar row specs and `onboarding`. The app
+never reads that file and none of those have a direct equivalent here.
