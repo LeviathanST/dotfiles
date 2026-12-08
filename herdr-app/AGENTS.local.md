@@ -19,6 +19,9 @@ file. Written 2026-12-08.
 - `mine` adds one node: `id: attention`, a `block` for mod `attention`, inside
   `work-bottom` (an 8 px row that was already empty). It exists so that mod has
   a shown copy and can receive a key. See Keys.
+- `mine` replaces the sidebar's three shipped blocks (`sheet-side` top, spaces,
+  agents, footer) with one: `id: tree`, mod `tree`. Behaviour, scope and the
+  checks live in `docs/sidebar.md`; see `docs/index.md` for the docs map.
 
 ## Keys
 
@@ -44,6 +47,8 @@ merged in, so compare against a release's defaults by hand.
   `nextCommand()` for `next` / `prev`, then runs `agent.focus`.
   `mod.json` adds a palette entry, "Jump to the next agent needing you", as a
   fallback path for the same command.
+- `mods/tree` is ours: the sidebar. Spaces are root rows, their agents one level
+  under them, row colour is the agent's status. Spec and checks: `docs/sidebar.md`.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 

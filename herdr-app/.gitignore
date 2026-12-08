@@ -33,6 +33,7 @@ layouts/win98.json
 layouts/win98.svg
 mods/*
 !mods/attention/
+!mods/tree/
 
 # Shipped themes are upgraded in place.
 themes/atom-one-dark.json
