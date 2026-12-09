@@ -67,8 +67,14 @@ merged in, so compare against a release's defaults by hand.
 `keys.json.bak-2026-12-08*`, `settings.json.bak-2026-12-08` and
 `layouts/main.json.bak-2026-12-08` are pre-change copies. Git ignores them.
 
-## Left behind in the old TUI config
+## The retired TUI
 
-`~/.config/herdr/config.toml` had plugin actions (reviewr, herdr-radar,
-attention), `ui.*` look settings, sidebar row specs and `onboarding`. The app
-never reads that file and none of those have a direct equivalent here.
+`herdr` 0.9.5 (`~/.local/bin/herdr`) is the terminal TUI this app replaces. It is
+no longer used. Its home `~/.config/herdr` and its state `~/.local/state/herdr`
+were archived to `~/backups/herdr-tui-2026-12-09.tar.gz` (826 entries, 18 MB) and
+deleted on 2026-12-09 after its server and plugins were stopped. Do not recreate
+them. The binary is still installed and does nothing on its own.
+
+`config.toml` there had plugin actions (reviewr, herdr-radar, attention), `ui.*`
+look settings, sidebar row specs and `onboarding`. The app never read that file,
+and none of those have an equivalent here.
