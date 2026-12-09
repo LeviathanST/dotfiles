@@ -1,5 +1,4 @@
 {
   "place": "none",
-  "title": "Pixel toast",
-  "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 432, "height": 96 }
+  "title": "Pixel toast"
 }

@@ -43,10 +43,6 @@ export default class PixelToast extends View {
     if (this.head === this.food) this.food = this.head + this.tail + 2 + Math.floor(Math.random() * 18);
   }
 
-  lit(i) {
-    const span = this.head - i;
-    return span >= 0 && span < this.tail;
-  }
 
   render() {
     const t = theme();
@@ -55,8 +51,9 @@ export default class PixelToast extends View {
     const cols = Math.max(3, Math.round(this.w / CELL));
     const rows = Math.max(2, Math.round(this.h / CELL));
     const ring = this.ring(cols * CELL, rows * CELL);
-    const head = ring.length ? this.head % ring.length : 0;
-    const food = ring.length ? this.food % ring.length : 0;
+    const n = ring.length;
+    const head = n ? this.head % n : 0;
+    const food = n ? this.food % n : 0;
     const started = this.t >= PIXEL_AT;
 
     const tiles = started
@@ -73,7 +70,9 @@ export default class PixelToast extends View {
 
     const pixels = div().absolute().left(0).top(0).right(0).bottom(0).children(
       ring.map(([x, y], i) => {
-        const on = started && this.lit((head - i + ring.length) % ring.length);
+        // Unwrapped head against a wrapped index is what broke the body.
+        const span = n ? (head - i + n) % n : n;
+        const on = started && span < this.tail;
         return div().absolute().left(x).top(y).w(PX).h(PX).bg(level).opacity(on ? 1 : 0.14);
       }),
     );
