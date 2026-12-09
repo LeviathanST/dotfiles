@@ -49,6 +49,11 @@ merged in, so compare against a release's defaults by hand.
   fallback path for the same command.
 - `mods/tree` is ours: the sidebar. Spaces are root rows, their agents one level
   under them, row colour is the agent's status. Spec and checks: `docs/sidebar.md`.
+- `mods/tabbar` is ours (cloned from `sheet-tabs`): the tab bar without the Files
+  and Changes buttons, plus `nextCommand` for `files` and `changes`. `alt-f` opens
+  `mods/nvimfiles` as a dialog at the pane's `pwd`; `alt-c` toggles the changes
+  panel. `mods/nvimfiles` is ours (cloned from `files`): the tree navigates with
+  `hjkl` and opens the file in `nvim` on Enter. Spec: `docs/tabs.md`.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 

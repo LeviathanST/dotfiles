@@ -238,7 +238,7 @@
           "id": "tabs",
           "type": "block",
           "content": {
-            "mod": "sheet-tabs"
+            "mod": "tabbar"
           },
           "size": {
             "px": 46
@@ -268,13 +268,6 @@
                   "content": {
                     "tab": "active",
                     "pane": {
-                      "header": {
-                        "content": {
-                          "mod": "sheet-pane"
-                        },
-                        "height": 32,
-                        "program_background": true
-                      },
                       "background": "background",
                       "border": {
                         "width": 1,
@@ -300,16 +293,6 @@
                       "id": "panel-body",
                       "type": "stack",
                       "children": [
-                        {
-                          "id": "files",
-                          "type": "block",
-                          "content": {
-                            "mod": "files",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        },
                         {
                           "id": "changes",
                           "type": "block",

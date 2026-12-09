@@ -1,0 +1,23 @@
+{
+  "place": "none",
+  "title": "Files (nvim)",
+  "overlay": {
+    "kind": "dialog",
+    "width": 900,
+    "height": 640
+  },
+  "palette": [
+    {
+      "title": "Open a file in nvim",
+      "command": "mod.open",
+      "args": {
+        "name": "nvimfiles"
+      },
+      "words": "file editor nvim"
+    }
+  ],
+  "cloned_from": {
+    "name": "files",
+    "version": "0.1.20"
+  }
+}
