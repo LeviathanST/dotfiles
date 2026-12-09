@@ -15,9 +15,5 @@
       },
       "words": "file editor nvim"
     }
-  ],
-  "cloned_from": {
-    "name": "files",
-    "version": "0.1.20"
-  }
+  ]
 }

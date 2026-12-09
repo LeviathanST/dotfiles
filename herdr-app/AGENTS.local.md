@@ -54,6 +54,11 @@ merged in, so compare against a release's defaults by hand.
   `mods/nvimfiles` as a dialog at the pane's `pwd`; `alt-c` toggles the changes
   panel. `mods/nvimfiles` is ours (cloned from `files`): the tree navigates with
   `hjkl` and opens the file in `nvim` on Enter. Spec: `docs/tabs.md`.
+- Both clones lost their source files after an app restart on 2026-12-09: only the
+  generated `gpui-kit.d.ts` and `jsconfig.json` were left, `git status` showed every
+  source file deleted. They were restored from commit 6948281 and their `mod.json`
+  no longer carries `cloned_from`; after `herdr-app do app.restart` the files stayed.
+  If a clone loses `main.js` again, look here first.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 
