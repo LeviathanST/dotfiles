@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Jump to the next agent needing you",
+      "command": "attention.next",
+      "words": "blocked done needs you attention"
+    }
+  ]
+}
