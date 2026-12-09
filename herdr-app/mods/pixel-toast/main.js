@@ -50,7 +50,7 @@ export default class PixelToast extends View {
     const level = t[LEVEL[p.level] ?? "accent"];
     const cols = Math.max(3, Math.round(this.w / CELL));
     const rows = Math.max(2, Math.round(this.h / CELL));
-    const ring = this.ring(cols * CELL, rows * CELL);
+    const ring = this.ring(Math.floor(this.w / PX) * PX, Math.floor(this.h / PX) * PX);
     const n = ring.length;
     const head = n ? this.head % n : 0;
     const food = n ? this.food % n : 0;
@@ -90,14 +90,16 @@ export default class PixelToast extends View {
       .id("pixel-toast")
       .relative()
       .w_full()
-      .h(96)
+      .when(p.fitHeight, (el) => el.min_h(96).flex_none())
+      .when(!p.fitHeight, (el) => el.h(96))
       .overflow_hidden()
       .cursor_pointer()
       .on_size_change((size, cx) => {
         // on_size_change reports window pixels; everything here is logical.
         const zoom = settings().zoom || 1;
-        const w = size.width / zoom;
+        const w = size.width / zoom, h = size.height / zoom;
         if (w > CELL && Math.abs(w - this.w) > 1) { this.w = w; cx.notify(); }
+        if (h > CELL && Math.abs(h - this.h) > 1) { this.h = h; cx.notify(); }
       })
       .on_click(() => {
         if (p.action?.name) run(p.action.name, p.action.args ?? {});
@@ -108,12 +110,10 @@ export default class PixelToast extends View {
       .child(foodPixel)
       .child(
         h_flex()
-          .absolute()
-          .left(0)
-          .top(0)
-          .right(0)
-          .bottom(0)
+          .relative()
+          .w_full()
           .px(18)
+          .py(14)
           .gap(14)
           .items_center()
           .opacity(started ? 1 : 0)
@@ -131,9 +131,23 @@ export default class PixelToast extends View {
             v_flex()
               .flex_1()
               .min_w(0)
-              .child(div().truncate().text_size(15).font_semibold().text_color(t.foreground).child(p.title ?? ""))
+              .child(
+                div()
+                  .when(!p.fitHeight, (el) => el.truncate())
+                  .text_size(15)
+                  .font_semibold()
+                  .text_color(t.foreground)
+                  .child(p.title ?? ""),
+              )
               .when(Boolean(p.body), (el) =>
-                el.child(div().truncate().mt(3).text_size(13).text_color(t.muted).child(String(p.body).split("\n", 1)[0])),
+                el.child(
+                  div()
+                    .when(!p.fitHeight, (d) => d.truncate())
+                    .mt(3)
+                    .text_size(13)
+                    .text_color(t.muted)
+                    .child(p.fitHeight ? String(p.body) : String(p.body).split("\n", 1)[0]),
+                ),
               ),
           )
           .when(Boolean(p.action), (el) => el.child(div().flex_none().text_size(14).text_color(t.dim).child("↵"))),
