@@ -3,12 +3,12 @@
 // "toast" to "pixel-toast". Square corners: a mod cannot clip a chamfer.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { props, closeOverlay, run, theme } from "herdr";
+import { props, closeOverlay, run, theme, settings } from "herdr";
 
 const LEVEL = { error: "blocked", warning: "working", success: "done", info: "accent" };
 const CELL = 24;       // grid tile
 const PX = 8;          // frame pixel
-const TICK = 40;       // ms per frame
+const TICK = 50;       // ms per frame
 const PIXEL_AT = 620;  // the frame starts once the grid has filled
 
 export default class PixelToast extends View {
@@ -59,15 +59,17 @@ export default class PixelToast extends View {
     const food = ring.length ? this.food % ring.length : 0;
     const started = this.t >= PIXEL_AT;
 
-    const tiles = v_flex().size_full().children(
-      Array.from({ length: rows }, (_, r) =>
-        h_flex().children(
-          Array.from({ length: cols }, (_, c) =>
-            div().w(CELL).h(CELL).flex_none().bg(t.popover).opacity(c * 10 + r * 18 <= this.t ? 1 : 0),
+    const tiles = started
+      ? div().absolute().left(0).top(0).right(0).bottom(0).bg(t.popover)
+      : v_flex().size_full().children(
+          Array.from({ length: rows }, (_, r) =>
+            h_flex().children(
+              Array.from({ length: cols }, (_, c) =>
+                div().w(CELL).h(CELL).flex_none().bg(t.popover).opacity(c * 10 + r * 18 <= this.t ? 1 : 0),
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     const pixels = div().absolute().left(0).top(0).right(0).bottom(0).children(
       ring.map(([x, y], i) => {
@@ -88,13 +90,15 @@ export default class PixelToast extends View {
     return div()
       .id("pixel-toast")
       .relative()
-      .size_full()
+      .w_full()
+      .h(96)
       .overflow_hidden()
       .cursor_pointer()
       .on_size_change((size, cx) => {
-        this.w = size.width;
-        this.h = size.height;
-        cx.notify();
+        // on_size_change reports window pixels; everything here is logical.
+        const zoom = settings().zoom || 1;
+        const w = size.width / zoom;
+        if (w > CELL && Math.abs(w - this.w) > 1) { this.w = w; cx.notify(); }
       })
       .on_click(() => {
         if (p.action?.name) run(p.action.name, p.action.args ?? {});
