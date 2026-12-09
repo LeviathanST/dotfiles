@@ -1,0 +1,139 @@
+// Pixel toast: the card fills in a wave, then a snake of 8px pixels runs the
+// frame and eats food. Replaces the shipped toast: set the layout root's
+// "toast" to "pixel-toast". Square corners: a mod cannot clip a chamfer.
+import { View, div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { props, closeOverlay, run, theme } from "herdr";
+
+const LEVEL = { error: "blocked", warning: "working", success: "done", info: "accent" };
+const CELL = 24;       // grid tile
+const PX = 8;          // frame pixel
+const TICK = 40;       // ms per frame
+const PIXEL_AT = 620;  // the frame starts once the grid has filled
+
+export default class PixelToast extends View {
+  init(_props, cx) {
+    this.w = 432;
+    this.h = 96;
+    this.t = 0;
+    this.head = 0;
+    this.tail = 5 + Math.floor(Math.random() * 6);
+    this.food = this.tail + 6;
+    cx.timer.every(TICK, (cx) => {
+      this.t += TICK;
+      if (this.t >= PIXEL_AT) this.advance();
+      cx.notify();
+    });
+  }
+
+  // Contiguous 8px pixels, clockwise, corners left out so the square stays clean.
+  ring(w, h) {
+    const pts = [];
+    for (let x = 0; x <= w - PX; x += PX) pts.push([x, 0]);
+    for (let y = PX; y <= h - 2 * PX; y += PX) pts.push([w - PX, y]);
+    for (let x = w - PX; x >= 0; x -= PX) pts.push([x, h - PX]);
+    for (let y = h - 2 * PX; y >= PX; y -= PX) pts.push([0, y]);
+    const corner = ([x, y]) => (x === 0 || x === w - PX) && (y === 0 || y === h - PX);
+    return pts.filter((p) => !corner(p));
+  }
+
+  // The head walks one pixel per frame; the food moves when it arrives.
+  advance() {
+    this.head += 1;
+    if (this.head === this.food) this.food = this.head + this.tail + 2 + Math.floor(Math.random() * 18);
+  }
+
+  lit(i) {
+    const span = this.head - i;
+    return span >= 0 && span < this.tail;
+  }
+
+  render() {
+    const t = theme();
+    const p = props() ?? {};
+    const level = t[LEVEL[p.level] ?? "accent"];
+    const cols = Math.max(3, Math.round(this.w / CELL));
+    const rows = Math.max(2, Math.round(this.h / CELL));
+    const ring = this.ring(cols * CELL, rows * CELL);
+    const head = ring.length ? this.head % ring.length : 0;
+    const food = ring.length ? this.food % ring.length : 0;
+    const started = this.t >= PIXEL_AT;
+
+    const tiles = v_flex().size_full().children(
+      Array.from({ length: rows }, (_, r) =>
+        h_flex().children(
+          Array.from({ length: cols }, (_, c) =>
+            div().w(CELL).h(CELL).flex_none().bg(t.popover).opacity(c * 10 + r * 18 <= this.t ? 1 : 0),
+          ),
+        ),
+      ),
+    );
+
+    const pixels = div().absolute().left(0).top(0).right(0).bottom(0).children(
+      ring.map(([x, y], i) => {
+        const on = started && this.lit((head - i + ring.length) % ring.length);
+        return div().absolute().left(x).top(y).w(PX).h(PX).bg(level).opacity(on ? 1 : 0.14);
+      }),
+    );
+
+    const foodPixel = div()
+      .absolute()
+      .left(ring[food]?.[0] ?? 0)
+      .top(ring[food]?.[1] ?? 0)
+      .w(PX)
+      .h(PX)
+      .bg("#ff9e64")
+      .opacity(started ? 1 : 0);
+
+    return div()
+      .id("pixel-toast")
+      .relative()
+      .size_full()
+      .overflow_hidden()
+      .cursor_pointer()
+      .on_size_change((size, cx) => {
+        this.w = size.width;
+        this.h = size.height;
+        cx.notify();
+      })
+      .on_click(() => {
+        if (p.action?.name) run(p.action.name, p.action.args ?? {});
+        closeOverlay(p.overlay);
+      })
+      .child(tiles)
+      .child(pixels)
+      .child(foodPixel)
+      .child(
+        h_flex()
+          .absolute()
+          .left(0)
+          .top(0)
+          .right(0)
+          .bottom(0)
+          .px(18)
+          .gap(14)
+          .items_center()
+          .opacity(started ? 1 : 0)
+          .child(
+            h_flex()
+              .size(14)
+              .flex_none()
+              .items_center()
+              .justify_center()
+              .border_2()
+              .border_color(level)
+              .child(div().size(4).bg(level)),
+          )
+          .child(
+            v_flex()
+              .flex_1()
+              .min_w(0)
+              .child(div().truncate().text_size(15).font_semibold().text_color(t.foreground).child(p.title ?? ""))
+              .when(Boolean(p.body), (el) =>
+                el.child(div().truncate().mt(3).text_size(13).text_color(t.muted).child(String(p.body).split("\n", 1)[0])),
+              ),
+          )
+          .when(Boolean(p.action), (el) => el.child(div().flex_none().text_size(14).text_color(t.dim).child("↵"))),
+      );
+  }
+}

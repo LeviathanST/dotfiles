@@ -59,6 +59,9 @@ merged in, so compare against a release's defaults by hand.
   source file deleted. They were restored from commit 6948281 and their `mod.json`
   no longer carries `cloned_from`; after `herdr-app do app.restart` the files stayed.
   If a clone loses `main.js` again, look here first.
+- `mods/pixel-toast` is ours (cloned from `toast`): notifications as a pixel grid
+  with a snake frame, set on the layout root as `"toast": "pixel-toast"`.
+  Square corners: a mod cannot clip a chamfer. Spec: `docs/toast.md`.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 
