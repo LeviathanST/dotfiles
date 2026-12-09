@@ -37,3 +37,7 @@ ngrok/
 Pixi/
 React Native DevTools/
 StardewValley/
+
+# opencode: runtime state và token dịch vụ
+opencode/opencode.db
+opencode/service*.json
