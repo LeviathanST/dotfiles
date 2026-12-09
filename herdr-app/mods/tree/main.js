@@ -83,14 +83,16 @@ export default class Tree extends View {
 
       // AC-5: a folded space hides its agents. AC-7, AC-9: one level, focus on click.
       if (!open) continue;
-      for (const a of kids) {
+      kids.forEach((a, i) => {
+        const last = i === kids.length - 1;
         rows.push(
           h_flex()
             .id(`tree-agent-${a.address}`)
+            .relative()
             .h(24)
             .flex_none()
             .items_center()
-            .pl(24)
+            .pl(30)
             .pr(6)
             .rounded(7)
             .text_size(12.5)
@@ -99,9 +101,12 @@ export default class Tree extends View {
             .hover((s) => s.bg(t.hover))
             .cursor_pointer()
             .on_click(() => run("agent.focus", { terminal: a.address }))
+            // branch guides: a stem down, and an elbow into the last child
+            .child(div().absolute().left(14).top(0).w(2).h(last ? 12 : 24).bg(t.border))
+            .when(last, (el) => el.child(div().absolute().left(14).top(11).w(9).h(2).bg(t.border)))
             .child(div().flex_1().min_w(0).truncate().child(label(a))),
         );
-      }
+      });
     }
 
     // AC-11: agent keys follow the rows in this order.

@@ -379,5 +379,5 @@
     16
   ],
   "preview": "mods/sheet-tabs/preview.svg",
-  "toast": "pixel-toast"
+  "toast": "quiet-toast"
 }
