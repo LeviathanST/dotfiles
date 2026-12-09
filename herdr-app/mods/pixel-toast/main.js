@@ -3,7 +3,7 @@
 // "toast" to "pixel-toast". Square corners: a mod cannot clip a chamfer.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { props, closeOverlay, run, theme, settings } from "herdr";
+import { props, closeOverlay, run, theme, settings, checking } from "herdr";
 
 const LEVEL = { error: "blocked", warning: "working", success: "done", info: "accent" };
 const CELL = 24;       // grid tile
@@ -13,6 +13,19 @@ const PIXEL_AT = 620;  // the frame starts once the grid has filled
 
 export default class PixelToast extends View {
   init(_props, cx) {
+    // Agent events carry the jump action. Mute only those: an update or a
+    // failure still has to reach the person.
+    const first = props() ?? {};
+    if (first.action?.name === "agent.focus") {
+      this.muted = true;
+      if (!checking() && first.overlay) {
+        cx.spawn(async (cx) => {
+          await cx.sleep(16);
+          closeOverlay(first.overlay);
+        });
+      }
+      return;
+    }
     this.w = 432;
     this.h = 96;
     this.t = 0;
@@ -50,6 +63,7 @@ export default class PixelToast extends View {
 
 
   render() {
+    if (this.muted) return div().size(0);
     const t = theme();
     const p = props() ?? {};
     const level = t[LEVEL[p.level] ?? "accent"];

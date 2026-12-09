@@ -62,9 +62,9 @@ merged in, so compare against a release's defaults by hand.
 - `mods/pixel-toast` is ours (cloned from `toast`): notifications as a pixel grid
   with a snake frame, set on the layout root as `"toast": "pixel-toast"`.
   Square corners: a mod cannot clip a chamfer. Spec: `docs/toast.md`.
-- Notifications are off right now: the layout root's `"toast"` points at
-  `mods/quiet-toast`, which closes each one at once. Point it back at
-  `pixel-toast` to turn them on.
+- `pixel-toast` mutes agent events only: a notification whose `action.name` is
+  `agent.focus` closes at once; updates, failures and logins still show. Point
+  the layout root's `"toast"` at `mods/quiet-toast` to mute everything.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 
