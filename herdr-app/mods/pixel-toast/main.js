@@ -86,12 +86,12 @@ export default class PixelToast extends View {
       .bg("#ff9e64")
       .opacity(started ? 1 : 0);
 
-    return div()
+    return v_flex()
       .id("pixel-toast")
       .relative()
       .w_full()
-      .when(p.fitHeight, (el) => el.min_h(96).flex_none())
-      .when(!p.fitHeight, (el) => el.h(96))
+      .when(p.fitHeight, (el) => el.min_h(70).flex_none().py(12))
+      .when(!p.fitHeight, (el) => el.size_full().justify_center())
       .overflow_hidden()
       .cursor_pointer()
       .on_size_change((size, cx) => {
@@ -113,7 +113,6 @@ export default class PixelToast extends View {
           .relative()
           .w_full()
           .px(18)
-          .py(14)
           .gap(14)
           .items_center()
           .opacity(started ? 1 : 0)
