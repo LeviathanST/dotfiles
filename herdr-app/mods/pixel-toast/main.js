@@ -26,15 +26,20 @@ export default class PixelToast extends View {
     });
   }
 
-  // Contiguous 8px pixels, clockwise, corners left out so the square stays clean.
+  // Contiguous 8px pixels around the edge, the last one flush with each corner.
   ring(w, h) {
+    const axis = (len) => {
+      const n = Math.max(1, Math.round(len / PX));
+      const step = len / n;
+      return Array.from({ length: n }, (_, i) => (i === n - 1 ? len - PX : Math.round(i * step)));
+    };
+    const xs = axis(w), ys = axis(h);
     const pts = [];
-    for (let x = 0; x <= w - PX; x += PX) pts.push([x, 0]);
-    for (let y = PX; y <= h - 2 * PX; y += PX) pts.push([w - PX, y]);
-    for (let x = w - PX; x >= 0; x -= PX) pts.push([x, h - PX]);
-    for (let y = h - 2 * PX; y >= PX; y -= PX) pts.push([0, y]);
-    const corner = ([x, y]) => (x === 0 || x === w - PX) && (y === 0 || y === h - PX);
-    return pts.filter((p) => !corner(p));
+    for (const x of xs) pts.push([x, 0]);
+    for (const y of ys.slice(1, -1)) pts.push([w - PX, y]);
+    for (const x of xs.slice().reverse()) pts.push([x, h - PX]);
+    for (const y of ys.slice(1, -1).reverse()) pts.push([0, y]);
+    return pts.filter(([x, y]) => !((x === 0 || x === w - PX) && (y === 0 || y === h - PX)));
   }
 
   // The head walks one pixel per frame; the food moves when it arrives.
@@ -50,7 +55,7 @@ export default class PixelToast extends View {
     const level = t[LEVEL[p.level] ?? "accent"];
     const cols = Math.max(3, Math.round(this.w / CELL));
     const rows = Math.max(2, Math.round(this.h / CELL));
-    const ring = this.ring(Math.floor(this.w / PX) * PX, Math.floor(this.h / PX) * PX);
+    const ring = this.ring(this.w, this.h);
     const n = ring.length;
     const head = n ? this.head % n : 0;
     const food = n ? this.food % n : 0;
