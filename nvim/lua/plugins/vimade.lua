@@ -1,4 +1,0 @@
-return {
-  "TaDaa/vimade",
-  opts = {},
-}
