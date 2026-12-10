@@ -6,19 +6,30 @@
 import { View, div } from "gpui-kit";
 import { agents, focused, run, nextCommand, notify } from "herdr";
 
-const NEEDS_YOU = new Set(["blocked", "done"]);
+const NEEDS_YOU = ["blocked", "done"];
 
 // Walk the order the agents list shows, starting after the shown agent.
 // Never returns the shown agent itself: refocusing it looks like a dead key.
-function target(step) {
+// Each status is a pass over the whole list, so a blocked agent anywhere wins
+// over a done agent closer to the person.
+function nearest(status, step) {
   const all = agents();
   if (!all.length) return null;
   const current = focused()?.agent;
   const from = all.findIndex((a) => a.address === current);
   for (let i = 1; i <= all.length; i++) {
     const index = (((from + step * i) % all.length) + all.length) % all.length;
-    if (all[index].address === current) continue;
-    if (NEEDS_YOU.has(all[index].status)) return all[index];
+    const agent = all[index];
+    if (agent.address === current) continue;
+    if (agent.status === status) return agent;
+  }
+  return null;
+}
+
+function target(step) {
+  for (const status of NEEDS_YOU) {
+    const agent = nearest(status, step);
+    if (agent) return agent;
   }
   return null;
 }
