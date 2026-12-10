@@ -23,6 +23,7 @@
     "alt-shift-j": "pane.swap:down",
     "alt-shift-k": "pane.swap:up",
     "alt-shift-l": "pane.swap:right",
+    "alt-shift-r": "space.rename",
     "alt-t": "layout.toggle:nhen",
     "alt-z": "pane.zoom",
     "ctrl-+": "app.zoom_in",
@@ -64,6 +65,10 @@
     "ctrl-tab": "tab.next",
     "f2": "tab.rename",
     "shift-f2": "space.rename"
+  },
+  "layout:mine": {
+    "ctrl-shift-j": "tree.next",
+    "ctrl-shift-k": "tree.prev"
   },
   "terminal": {
     "ctrl-backspace": "send:\u0017",
