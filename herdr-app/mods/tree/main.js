@@ -78,7 +78,14 @@ export default class Tree extends View {
     const t = theme();
     const closed = new Set(folded());
     const all = agents();
-    const shown = focused()?.agent;
+    const here = focused();
+    const activeSpace = here?.space ?? spaces().find((s) => s.active)?.id ?? null;
+    const tabAgents = all.filter((a) => a.tab === here?.tab);
+    // When the shown tab has no agent, focused().agent still names one from the
+    // space (or the first in order). Do not let that row claim to be current;
+    // the space row marks where the person is instead. AC-16.
+    const shown = tabAgents.some((a) => a.address === here?.agent) ? here.agent : null;
+    const spaceShown = !tabAgents.length;
     const rows = [];
     const order = [];
 
@@ -102,7 +109,7 @@ export default class Tree extends View {
           .rounded(7)
           .text_size(12.5)
           .text_color(t.muted)
-          .when(!kids.length && space.active, (el) => el.bg(t.selected))
+          .when(space.id === activeSpace && spaceShown, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .cursor_pointer()
           .on_click(() => run("space.select", { id: space.id }))

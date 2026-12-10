@@ -44,8 +44,9 @@ Ngoài phạm vi:
 | `AC-11` | `ctrl-shift-j` và `ctrl-shift-k` đi qua từng project theo thứ tự workspace: hết project cuối của workspace này thì sang project đầu của workspace kế, hết danh sách mới quay vòng. Workspace đang đóng vẫn góp project vào thứ tự | bấm `ctrl-shift-j` từ project cuối của một workspace, đọc field `agent`; so với thứ tự `herdr-app ls` |
 | `AC-12` | Space không có agent chỉ có dòng gốc, không có marker | tạo space trống bằng `ctrl-shift-n`, xem sidebar |
 | `AC-13` | Cây cuộn được khi cao hơn sidebar, con trỏ vẫn bấm được sau khi cuộn | thu nhỏ cửa sổ tới khi cây tràn, cuộn |
-| `AC-14` | Dòng project đang được chiếu nền `t.selected`; dòng workspace không có nền active (trừ space không có agent đang được chiếu, AC-15) và mọi dòng workspace cùng màu `t.muted` | `herdr-app shot`, đối chiếu field `agent` của `herdr-app status` |
+| `AC-14` | Dòng project đang được chiếu nền `t.selected`; dòng workspace không có nền active (trừ space của tab đang chiếu khi tab đó không có agent, AC-16, và space không có agent đang được chiếu, AC-15) và mọi dòng workspace cùng màu `t.muted` | `herdr-app shot`, đối chiếu field `agent` của `herdr-app status` |
 | `AC-15` | Trong layout `mine`, `ctrl-shift-j` và `ctrl-shift-k` dừng ở cả space không có agent: space đó là một bước dừng, dừng ở đó thì space được chọn, tab đang chọn của nó hiện ra; dòng space có nền `t.selected`. Space có agent giữ nguyên thứ tự agent như AC-11 | tạo một space không chạy agent (`ctrl-shift-n`), bấm `ctrl-shift-j`/`ctrl-shift-k` từ space kế bên, đọc field `space` của `herdr-app status` và `herdr-app shot` |
+| `AC-16` | Tab đang chiếu không có agent (ví dụ tab chạy `nvim`) thì dòng space của tab đó có nền `t.selected`, không dòng agent nào có nền. `focused().agent` trong trường hợp này trả về agent đầu danh sách, không được dùng làm dấu | chuyển sang tab không có agent, `herdr-app shot` đối chiếu dòng có nền với field `space` của `herdr-app status` |
 
 ## Quyết định
 
@@ -58,6 +59,9 @@ Ngoài phạm vi:
 - `ctrl-shift-j/k` trong layout `mine` gọi `tree.next`/`tree.prev` (section `layout:mine`
   của `keys.json`), nên `agent.next/prev` ở section `global` chỉ còn dùng cho layout khác.
   Space không có agent là bước dừng; space có agent giữ nguyên thứ tự agent (AC-11).
+- Dòng agent chỉ được tô khi agent đó có `tab` trùng `focused().tab`; nếu không, dòng
+  space của `focused().space` được tô. Lý do: `focused().agent` vẫn trả về một agent
+  (đầu danh sách) khi tab đang chiếu không có agent (AC-16).
 
 ## Câu hỏi mở
 
