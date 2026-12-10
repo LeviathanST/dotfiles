@@ -2,7 +2,7 @@
 // Replaces the spaces and agents panels with a single list. Spec: docs/sidebar.md
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, spaces, focused, run, shared, setShared, setAgentOrder, theme } from "herdr";
+import { agents, spaces, focused, run, shared, setShared, setAgentOrder, theme, nextCommand } from "herdr";
 
 const KEY = "tree.collapsed";
 
@@ -11,6 +11,37 @@ const folded = () => shared(KEY) ?? [];
 function toggle(id) {
   const list = folded();
   setShared(KEY, list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+}
+
+// AC-15: the j/k keys walk the rows. A space without agents is a row of its
+// own, so it is a stop; a space with agents keeps them as stops (AC-11).
+function stops() {
+  const all = agents();
+  const out = [];
+  for (const space of spaces()) {
+    const kids = all.filter((a) => a.space === space.id);
+    if (kids.length) kids.forEach((a) => out.push({ agent: a.address, space: space.id }));
+    else out.push({ space: space.id });
+  }
+  return out;
+}
+
+// Move one stop from where the person is. An agent row takes the focus; a space
+// row shows that space. The position is the shown agent, else the shown space's
+// row; an agent shown in a space with other agents starts at that space's first stop.
+function step(dir) {
+  const rows = stops();
+  if (rows.length < 2) return;
+  const here = focused();
+  let from = rows.findIndex((r) => r.agent && r.agent === here?.agent);
+  if (from < 0) from = rows.findIndex((r) => r.space && r.space === here?.space && !r.agent);
+  if (from < 0) {
+    const first = rows.findIndex((r) => r.space === here?.space);
+    from = first < 0 ? (dir > 0 ? -1 : rows.length) : first - dir;
+  }
+  const row = rows[(((from + dir) % rows.length) + rows.length) % rows.length];
+  if (row.agent) run("agent.focus", { terminal: row.agent });
+  else run("space.select", { id: row.space });
 }
 
 // The row's colour is the agent's status: red, yellow, green, grey. AC-8.
@@ -30,8 +61,17 @@ function label(a) {
 }
 
 export default class Tree extends View {
-  init(_props, _cx) {
+  init(_props, cx) {
     this.scroll = ScrollHandle.new();
+    // AC-15: layout `mine` routes ctrl-shift-j/k here (keys.json, layout:mine),
+    // because agent.next/prev cannot stop on a space with no agents.
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const command = await nextCommand();
+        step(command === "prev" ? -1 : 1);
+        cx.notify();
+      }
+    });
   }
 
   render() {
@@ -62,6 +102,7 @@ export default class Tree extends View {
           .rounded(7)
           .text_size(12.5)
           .text_color(t.muted)
+          .when(!kids.length && space.active, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .cursor_pointer()
           .on_click(() => run("space.select", { id: space.id }))
