@@ -235,15 +235,35 @@
       "type": "column",
       "children": [
         {
-          "id": "tabs",
-          "type": "block",
-          "content": {
-            "mod": "tabbar"
-          },
+          "id": "top",
+          "type": "row",
+          "children": [
+            {
+              "id": "tabs",
+              "type": "block",
+              "content": {
+                "mod": "tabbar"
+              },
+              "size": {
+                "weight": 1
+              },
+              "window_drag": true
+            },
+            {
+              "id": "ime",
+              "type": "block",
+              "content": {
+                "mod": "ime"
+              },
+              "size": {
+                "px": 46
+              }
+            }
+          ],
           "size": {
             "px": 46
           },
-          "window_drag": true
+          "resizable": false
         },
         {
           "id": "work-body",
