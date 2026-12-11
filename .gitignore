@@ -41,6 +41,23 @@ Pixi/
 React Native DevTools/
 StardewValley/
 
+# CLI state, cache và token của app
+gcloud/
+ibus/bus/
+obs-studio/logs/
+obs-studio/plugin_config/
+obs-studio/profiler_data/
+remio/
+tailscale/ssh_known_hosts
+teamviewer/
+turborepo/telemetry.json
+uncover/
+warp/
+fcitx5/conf/cached_layouts
+
+# Bản copy nvim cũ, bản sống là nvim/
+nvim1/
+
 # fish tự ghi mỗi phiên, không phải config
 fish/fish_variables
 
