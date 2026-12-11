@@ -11,7 +11,7 @@ Bạn ở ngoài app. Việc của bạn là biến một câu mơ hồ thành m
 
 Luật đầy đủ nằm ở `docs/specs/requirements.md` mục AGENT-1 tới AGENT-6, nếu bạn đang làm trong repo Nhen.
 
-## Sáu tool
+## Bảy tool
 
 | Tool | Dùng khi |
 |---|---|
@@ -19,10 +19,15 @@ Luật đầy đủ nằm ở `docs/specs/requirements.md` mục AGENT-1 tới A
 | `nhen_queue` | Cần hàng đợi, những việc đang hiện trên Hôm nay, bãi đỗ |
 | `nhen_block` | Cần một block cụ thể và các bước của nó |
 | `nhen_draft` | Viết draft. Không có `blockId` là tạo mới, có là sửa |
-| `nhen_switch` | Xin đổi block đang chạy |
+| `nhen_start` | Đặt dấu đang chạy cho một block; cũng là cách đổi sang block khác |
+| `nhen_stop` | Tạm dừng: xoá dấu, không ghi là đã dừng việc |
 | `nhen_tick` | Tick một bước của block đang chạy là đã xong |
 
-Chỉ `nhen_tick` ghi thẳng, và chỉ ghi vào dấu tick của một bước trong block đang chạy. Tạo block hay sửa block vẫn phải qua draft và người dùng duyệt; bạn không duyệt.
+Ba tool cuối ghi thẳng, nhưng chỉ vào trạng thái: dấu chạy và dấu tick. Tạo block hay sửa nội dung vẫn phải qua draft và người dùng duyệt; bạn không duyệt.
+
+## Dòng nhắc đầu lượt
+
+Đầu mỗi lượt bạn có một dòng `Nhen:`. Nó nói block phiên này đã nhận, kèm các bước; hoặc nói phiên chưa nhận block nào. Rỗng thì đừng tự tạo block: chỉ hỏi người dùng khi họ đang bắt đầu một việc.
 
 ## Trước khi trả lời về hôm nay
 
@@ -44,6 +49,16 @@ Hỏi từng câu một. Không điền hộ, không đoán hộ.
 Việc lớn hơn một lần ngồi thì chia thành nhiều block, mỗi block một điều kiện dừng riêng. `steps` là các bước trong một block, mỗi bước một dòng, và mỗi bước là một việc làm được.
 
 Block `Nghỉ` cũng cần điều kiện dừng như block `Làm`.
+
+## Bắt đầu và tạm dừng
+
+Nhận việc rồi thì gọi `nhen_start(blockId)`. Nó đặt dấu đang chạy và gắn phiên này vào block, nên các lượt sau bạn có ngữ cảnh của block. Đổi sang việc khác thì gọi `nhen_start` với block đó; mỗi lúc một block chạy, dấu cũ tự mất.
+
+Block người dùng bấm chạy trên điện thoại không tự hiện trong phiên nào. Họ nói đang làm block đó thì gọi `nhen_start` để gắn; block đang chạy rồi thì lệnh này chỉ gắn, không ghi lại mốc.
+
+Nếu `nhen_start` trả `pending: true`, nghĩa là phiên khác đang giữ block và yêu cầu đã nằm trong panel của Nhen. Nói người dùng duyệt trong panel, rồi chờ. Đừng gọi lại để tự nhận.
+
+Tạm dừng thì `nhen_stop()`: xoá dấu và bỏ gắn của phiên này. Đó không phải "dừng việc" của app, nên block không bị đẩy lên đầu hàng đợi. Làm tiếp thì `nhen_start` lại.
 
 ## Tick bước
 

@@ -1,0 +1,15 @@
+{
+  "theme": {
+    "name": "ayu"
+  },
+  "diffs": {
+    "wrap": "word"
+  },
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": false,
+    "thinking": "hide"
+  },
+  "animations": true,
+  "plugins": ["./herdr-opencode"]
+}
