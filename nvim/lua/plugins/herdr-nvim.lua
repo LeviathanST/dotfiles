@@ -8,5 +8,6 @@ return {
     require("herdr-nvim").setup(opts)
     require("config.herdr-comment-clamp").install()
     require("config.herdr-queue").install({ timeout = 120 })
+    require("config.herdr-review").setup()
   end,
 }
