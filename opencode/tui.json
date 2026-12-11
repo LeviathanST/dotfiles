@@ -1,0 +1,5 @@
+{
+  "plugin": [
+    "/usr/lib/node_modules/opencode-codex-usage"
+  ]
+}
