@@ -68,6 +68,14 @@ merged in, so compare against a release's defaults by hand.
 - Every other folder in `mods/` is Herdr's and is replaced on start. Clone with
   `mod.clone` before changing one.
 
+## Programs
+
+- opencode resume sau reboot: `~/.local/bin/oc` gửi OSC 7577 (argv `oc --continue`)
+  rồi `exec opencode`. `~/.config/fish/functions/opencode.fish` và `programs.json`
+  (`opencode.run`) cùng trỏ về `oc`, nên cả gõ `opencode` lẫn nút + đều qua wrapper.
+  `--continue` là session `updated` gần nhất trong cwd, không khớp chính xác khi
+  nhiều tab opencode cùng một thư mục. Gỡ: xóa `oc`, `programs.json`, `opencode.fish`.
+
 ## Backups
 
 `keys.json.bak-2026-12-08*`, `settings.json.bak-2026-12-08` and

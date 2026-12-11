@@ -19,6 +19,7 @@
     "alt-l": "pane.go:right",
     "alt-n": "attention.next",
     "alt-r": "tab.rename",
+    "alt-shift-g": "mod.open:review",
     "alt-shift-h": "pane.swap:left",
     "alt-shift-j": "pane.swap:down",
     "alt-shift-k": "pane.swap:up",

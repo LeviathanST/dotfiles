@@ -39,6 +39,7 @@ mods/*
 !mods/nvimfiles/
 !mods/pixel-toast/
 !mods/quiet-toast/
+!mods/review/
 
 # Shipped themes are upgraded in place.
 themes/atom-one-dark.json
