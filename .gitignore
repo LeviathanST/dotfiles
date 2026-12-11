@@ -21,8 +21,10 @@ banyancode/
 baro/
 Blockbench/
 chromium/
+chromium-headless/
 com.itneverends.game/
 godot/
+google-chrome/
 Hacknet/
 herdr/
 herdr-auto-title/
@@ -34,9 +36,13 @@ microsoft-edge/
 Mullvad VPN/
 nextjs-nodejs/
 ngrok/
+obsidian/
 Pixi/
 React Native DevTools/
 StardewValley/
+
+# fish tự ghi mỗi phiên, không phải config
+fish/fish_variables
 
 # opencode: runtime state và token dịch vụ
 opencode/opencode.db
