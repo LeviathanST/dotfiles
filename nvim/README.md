@@ -19,30 +19,34 @@ everyone to use and enhances together.
 # Structure
 ```
 ~/.config/nvim/
-├── init.lua                   # Entry point
-└── lua/                       # All Lua source code
-    ├── options.lua            # General options (e.g., vim.opt)
-    ├── keymaps.lua            # Global keybindings
-    ├── settings.lua           # Settings definition (filetytes for LSP)
-    ├── plugins/               # Plugin management
-    │   ├── lsp/               # Plugins and setup for LSP
-    │   │    └── lspconfig.lua     
-    │   ├──  mason.lua         # LSP, DAP installer
-    │   └── ...                # All plugins
-    ├── user/                  # Personal setup
-    │   └── colorschemes/      # All colorschemes
-    └── lang/                  # Language-specific LSP configs
-        ├── lang.lua           # All language definitions
-        ├── lsp.lua            # General LSP config (capabilities, on_attach)
-        └── lua.lua            # Lua LSP (lua-language-server)
+├── init.lua                   # Entry point: config requires + lazy setup
+└── lua/
+    ├── config/                # Your own code, not plugins
+    │   ├── options.lua        # General options (vim.opt)
+    │   ├── mappings.lua       # Global keybindings
+    │   ├── autocmds.lua       # Autocommands (lint on save)
+    │   ├── lsp.lua            # Shared LSP on_attach + capabilities
+    │   ├── dap.lua            # DAP adapters + configurations
+    │   └── lsp/
+    │       ├── servers.lua    # LSP servers to enable
+    │       └── servers/       # Per-server overrides (keyed by server name)
+    └── plugins/               # Plugin management — one file per plugin
+        ├── lsp.lua            # lspconfig wiring
+        ├── dap.lua            # nvim-dap
+        ├── mason.lua          # LSP, DAP installer
+        └── ...                # All plugins
 ```
 # Which technology ecosystem I use this with
 - Lua:
     - Neovim config
-- C
+- TypeScript / JavaScript (ts_ls + html + css + emmet)
+- Rust (rust-analyzer)
+- C (clangd + codelldb)
 - Kotlin (My current LSP sucks)
 - Svelte
-- Zig
+- Zig (zls)
+- Markdown (marksman)
+- SQL (sqls)
 # References
 Beauty neovim configs from scratch: 
 - [config1](https://github.com/Nguyen-Hoang-Nam/nvim-dotfiles-kitty)

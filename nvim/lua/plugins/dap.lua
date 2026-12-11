@@ -5,14 +5,9 @@ return {
     "nvim-neotest/nvim-nio",
   },
   config = function()
-    local languages = require("lang.lang")
-    local dap_settings = require("settings").dap_config
-    local filetypes = dap_settings.filetypes
-
     local dap = require("dap")
     local dapui = require("dapui")
-
-    local map = vim.keymap.set
+    local cfg = require("config.dap")
 
     dapui.setup()
     dap.listeners.before.attach.dapui_config = function()
@@ -28,12 +23,10 @@ return {
       dapui.close()
     end
 
-    for _, filetype in ipairs(filetypes) do
-      local lang = languages[filetype]
-      dap.adapters[lang.dap] = lang.dap_config.dap
-      dap.configurations[filetype] = lang.dap_config.lang
-    end
+    dap.adapters.codelldb = cfg.adapter
+    dap.configurations.c = cfg.configurations
 
+    local map = vim.keymap.set
     map("n", "<leader>dt", "<Cmd>lua require'dap'.toggle_breakpoint()<CR>", { noremap = true })
     map("n", "<leader>dc", "<Cmd>lua require'dap'.continue()<CR>", { noremap = true })
     map("n", "<leader>dT", "<Cmd>lua require'dap'.terminate()<CR>", { noremap = true })

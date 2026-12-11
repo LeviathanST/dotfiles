@@ -1,5 +1,6 @@
-require("options")
-require("mappings")
+require("config.options")
+require("config.mappings")
+require("config.autocmds")
 
 --- Start Lazy setup
 --- Checking Lazy if not downloaded
@@ -22,8 +23,6 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
   spec = {
     { import = "plugins" },
-    { import = "plugins.lsp" },
-    { import = "user.colorschemes" },
   },
   install = { colorscheme = { "tokyonight-night" } },
   checker = { enabled = true },
