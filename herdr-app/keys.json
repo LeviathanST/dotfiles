@@ -11,7 +11,6 @@
     "alt-9": "space.select:9",
     "alt-[": "tab.prev",
     "alt-]": "tab.next",
-    "alt-c": "tabbar.changes",
     "alt-f": "tabbar.files",
     "alt-h": "pane.go:left",
     "alt-j": "pane.go:down",
