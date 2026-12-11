@@ -215,11 +215,11 @@
         {
           "id": "tree",
           "type": "block",
-          "size": {
-            "weight": 1
-          },
           "content": {
             "mod": "tree"
+          },
+          "size": {
+            "weight": 1
           }
         }
       ],
@@ -337,6 +337,25 @@
                     1,
                     0
                   ]
+                },
+                {
+                  "id": "nhen",
+                  "type": "column",
+                  "children": [
+                    {
+                      "id": "nhen-body",
+                      "type": "block",
+                      "content": {
+                        "mod": "nhen"
+                      }
+                    }
+                  ],
+                  "size": {
+                    "px": 440
+                  },
+                  "min": 320,
+                  "max": 720,
+                  "hidden": true
                 }
               ],
               "background": "background",

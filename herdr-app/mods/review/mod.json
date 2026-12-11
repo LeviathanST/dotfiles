@@ -1,0 +1,20 @@
+{
+  "place": "none",
+  "title": "Review",
+  "focusable": true,
+  "overlay": {
+    "kind": "popup",
+    "frame": "none",
+    "width": 1,
+    "height": 1
+  },
+  "palette": [
+    {
+      "title": "Toggle Review pane",
+      "command": "mod.open",
+      "args": { "name": "review" },
+      "group": "Review",
+      "words": "git diff changes panel open close"
+    }
+  ]
+}
