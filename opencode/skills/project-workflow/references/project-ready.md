@@ -19,6 +19,7 @@ Chạy audit khi người dùng hỏi project sẵn sàng chưa hay còn thiếu
 | 5 | Build, test, CI | Các lệnh trong `AGENTS.md` của project chạy được ở lần kiểm gần nhất, có ghi kết quả và thời điểm; CI của nhánh chính, nếu có, không đỏ | Output lệnh vừa chạy trong lượt audit, hoặc link trạng thái CI | Chạy trực tiếp lệnh của project. Không có skill riêng cho việc này |
 | 6 | Trạng thái repo | Không thay đổi chưa commit nào treo mà không rõ chủ đích; không secret bị tracked; trạng thái branch và PR đọc được | `git status` và `git branch` trong lượt audit | Skill `git-discipline` khi cần commit hoặc push |
 | 7 | Câu hỏi mở và khoảng trống | Mọi `Câu hỏi mở` trong roadmap và spec được gom lại trong report; không gap nào bị giấu | Trích từ các mục câu hỏi mở hiện có | Entry point của nguồn chứa câu hỏi đó |
+| 8 | Mức workflow khớp quy mô | Mức ăn liền/thường/nặng đang dùng khớp ba câu hỏi định cỡ hiện tại; quá nặng và quá nhẹ đều là lệch | Đối chiếu story và dấu hiệu nâng cỡ với stage và artifact đang tồn tại | Định cỡ lại theo `project-workflow`, rồi vào stage bị thiếu hoặc cắt artifact thừa |
 
 Thiếu `docs/roadmap.md` ở mục 2 chỉ là lệch khi project đi qua nhiều milestone. Project một đợt ngắn đạt mục này bằng một câu rõ ràng: không cần roadmap vì phạm vi nằm gọn trong một spec duy nhất.
 
