@@ -85,6 +85,7 @@ Text:
 - No em dash (U+2014), no middle dot (U+00B7) in anything written: docs, commits, PRs, comments, UI copy.
 - Code, identifiers, and fenced blocks keep their exact form.
 - Docs wording and format: load skill `quality-docs` before writing or reviewing a doc.
+- Skill prose: Vietnamese. Identifiers, paths, commands, frontmatter keys, and quoted examples keep their exact form.
 
 Scope:
 

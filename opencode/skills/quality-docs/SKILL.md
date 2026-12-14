@@ -8,7 +8,7 @@ description: Use when reviewing a project doc (architecture note, implementation
 A doc is good when a reader who does not know the system can act on it without asking. This skill audits that, and supplies the same rules at write time.
 
 - Sentence and word rules: `references/wording.md`.
-- Content rubric by doc type: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`.
+- Content rubric by doc type: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`, `references/rubric-roadmap.md`.
 - Worked report: `references/example-report.md`.
 
 ## Two modes
@@ -65,6 +65,7 @@ Present at most 12 findings in full. Beyond that, list `path:line` one per line.
 ## Boundaries
 
 - `spec-first` owns the process: spec structure, acceptance criteria, the approval loop. This skill owns the prose, including the prose inside a spec. `spec-first` points here for wording and format.
+- `roadmap` owns milestone order, the MVP, `MS-n` IDs, and exit gates in `docs/roadmap.md`. This skill owns the prose through `references/rubric-roadmap.md`. Feature detail still belongs to `spec-first`.
 - `claudish` handles English LLM-speak. `references/wording.md` handles sentence structure and Vietnamese vagueness.
 - One rule, one home. A duplicate found in two files: fix the older copy, do not add a third.
 
