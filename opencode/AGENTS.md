@@ -97,6 +97,7 @@ Spec:
 - A change in behavior starts as a spec: use the `spec-first` skill. Mechanical edits skip it.
 - Acceptance criteria carry stable IDs. A commit subject cites the AC IDs it satisfies.
 - After implementing, run `/verify` in a fresh session before saying done.
+- Project qua nhiều stage, bắt đầu mới, quay lại giữa chừng, hoặc không rõ bước tiếp theo: load skill `project-workflow`.
 
 ## AGENTS.md — the project file — HARD RULES
 

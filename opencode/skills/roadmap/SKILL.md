@@ -67,6 +67,8 @@ Một khối Mermaid nằm trên các mục milestone. Nó là view dẫn xuất
 6. Đóng milestone khi cổng thoát của nó có bằng chứng: các spec nó trích đã implemented và đã kiểm chứng. Tick checkbox của milestone, không đổi gì khác.
 7. Lập lại kế hoạch công khai: đổi thứ tự, bỏ, hoặc mở rộng milestone kế tiếp ngay trong file, kèm lý do ở chỗ người dùng thấy được. Không bao giờ viết lại lịch sử lặng lẽ.
 
+Kiểm đồng bộ ba chiều khi đóng milestone và khi `project-workflow` chạy audit project-ready: checkbox của milestone, `status` của các spec nó trích, và `git log --grep 'AC-n'` theo các acceptance criteria của spec đó phải khớp nhau. Lệch một chiều thì chưa đóng milestone; sửa roadmap hoặc spec trước, không tick cho xong.
+
 ## Viết
 
 Cấu trúc, ID, và vòng lặp duyệt là việc của skill này. Chữ viết không phải.
