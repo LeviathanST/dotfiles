@@ -26,6 +26,7 @@ Một decision record tồn tại để sáu tháng sau có người hỏi "sao 
 - Không nêu hệ quả tiêu cực. Mọi quyết định thật đều có giá; record không có giá là record không trung thực.
 - Trộn nhiều quyết định vào một file, nên không cái nào superseded riêng được.
 - Sửa record cũ thay vì viết record mới và đánh dấu cũ là superseded.
+- Không nêu tên lựa chọn bị loại. Rule chỉ nêu sản phẩm ngoài khi cần áp cho narrative; ADR phải giữ tên và lý do loại từng lựa chọn để người đọc sau kiểm lại được quyết định. Nếu lựa chọn bị loại là tiền nhiệm của hệ thống, nêu tiền nhiệm đầy đủ ở đây hoặc trong migration note của chính quyết định thay thế đó.
 
 ## Kiểm nhanh
 
