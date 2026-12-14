@@ -1,79 +1,79 @@
 ---
 name: quality-docs
-description: Use when reviewing a project doc (architecture note, implementation note, runbook, decision record, lesson file, README section) or writing one. Checks the doc carries the content its type needs, follows the project format, and reads in human voice. Reports findings as file:line plus a replacement sentence. Skip for changelogs, generated API dumps, and inline comments.
+description: Dùng khi review một doc của project (ghi chú kiến trúc, ghi chú implementation, runbook, decision record, lesson file, mục README) hoặc khi viết một doc như vậy. Kiểm tra doc có đủ nội dung loại doc đó cần, theo đúng format của project, và đọc như người thật viết. Báo finding dưới dạng file:line kèm câu thay thế. Bỏ qua với changelog, API dump tự sinh, và comment inline.
 ---
 
 # Quality Docs
 
-A doc is good when a reader who does not know the system can act on it without asking. This skill audits that, and supplies the same rules at write time.
+Một doc tốt khi người chưa biết hệ thống đọc xong làm được ngay mà không cần hỏi. Skill này audit điều đó, và cung cấp cùng bộ luật lúc viết.
 
-- Sentence and word rules: `references/wording.md`.
-- Content rubric by doc type: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`, `references/rubric-roadmap.md`.
-- Worked report: `references/example-report.md`.
+- Luật câu và chữ: `references/wording.md`.
+- Rubric nội dung theo loại doc: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`, `references/rubric-roadmap.md`.
+- Report mẫu: `references/example-report.md`.
 
-## Two modes
+## Hai chế độ
 
-| Mode | Trigger | Output |
-|---|---|---|
-| Review | "kiểm doc này", "review docs", a doc handed over for feedback | Report only. Edit nothing unless asked. |
-| Write | "viết doc", "cập nhật doc" | The doc, checked against the same rubrics before you stop. |
+| Chế độ | Kích hoạt | Output |
+| --- | --- | --- |
+| Review | "kiểm doc này", "review docs", một doc được đưa ra để góp ý | Chỉ báo cáo. Không sửa gì trừ khi được yêu cầu. |
+| Write | "viết doc", "cập nhật doc" | Doc, đã kiểm theo cùng rubric trước khi dừng. |
 
-Never mix them in one turn. Reporting and editing together hides which sentence you judged wrong.
+Không trộn hai chế độ trong một lượt. Báo cáo và sửa cùng lúc sẽ giấu đi câu nào bạn đã phán sai.
 
-## The loop
+## Vòng lặp
 
-1. Read `docs/index.md` and the project `AGENTS.md`. A project format wins where it is stricter than these rubrics. With no project format, the rubric is the floor.
-2. Read the whole doc. Never audit from a sample.
-3. Classify by section, not by file. A runbook with an architecture preamble gets two rubrics. Unsure: default to `rubric-implementation`, the loosest.
-4. Format check, cheap and first: status in frontmatter, one paragraph of purpose within the first ten lines, scope in and out, an entry in the docs index, links resolve, no second copy of a table another file owns, and a scan for paragraphs over 200 characters holding three or more independent relations. Report each such paragraph as `nên sửa` with a bulleted replacement.
-5. Content check against the rubric of each section. A missing item is a finding only when the doc type requires it. Do not invent requirements for a doc that never claimed that type.
-6. Wording check. Every vague sentence needs a replacement, not a complaint.
-7. Verify each finding by quoting the line. Cannot quote it, drop it.
+1. Đọc `docs/index.md` và `AGENTS.md` của project. Format của project thắng ở chỗ nó chặt hơn các rubric này. Không có format của project thì rubric là sàn.
+2. Đọc toàn bộ doc. Không bao giờ audit từ một mẫu.
+3. Phân loại theo mục, không theo file. Runbook có đoạn mở đầu kiến trúc thì chịu hai rubric. Không chắc: mặc định dùng `rubric-implementation`, loại lỏng nhất.
+4. Kiểm format, rẻ và làm trước: status trong frontmatter, một đoạn mục đích trong mười dòng đầu, phạm vi trong và ngoài, một entry trong docs index, link mở được, không bản sao thứ hai của bảng mà file khác sở hữu, và quét các đoạn văn trên 200 ký tự chứa từ ba quan hệ độc lập trở lên. Báo mỗi đoạn như vậy là `nên sửa` kèm bản thay thế dạng bullet.
+5. Kiểm nội dung theo rubric của từng mục. Thiếu một mục chỉ là finding khi loại doc đó bắt buộc phải có. Không bịa yêu cầu cho doc không bao giờ nhận mình là loại đó.
+6. Kiểm wording. Mỗi câu mơ hồ cần một câu thay thế, không phải một lời phàn nàn.
+7. Xác minh mỗi finding bằng cách trích dòng. Không trích được thì bỏ.
 
-## Format
+## Định dạng
 
-The floor for a project doc that lives as a file, unless the project `AGENTS.md` says otherwise.
+Sàn cho một doc của project sống thành file, trừ khi `AGENTS.md` của project nói khác.
 
-- One index at `docs/index.md`, listing every docs file and what it answers. Adding, renaming, or deleting a file updates the index in the same turn.
-- The index is a map, not a rule. It does not restate what a file's content says.
-- No second copy of the index table in `AGENTS.md`. The rule about keeping it current goes there; the table does not.
+- Một index ở `docs/index.md`, liệt kê mọi file docs và câu hỏi nó trả lời. Thêm, đổi tên, hay xoá file thì cập nhật index trong cùng lượt.
+- Index là bản đồ, không phải luật. Nó không chép lại nội dung file nói gì.
+- Không bản sao thứ hai của bảng index trong `AGENTS.md`. Luật giữ index luôn mới thuộc về đó; bảng thì không.
 
-## Report format
+## Định dạng report
 
-Open with the count: "không có lỗi chặn" or "1 lỗi chặn, 3 nên sửa". The reader must not have to infer that.
+Mở đầu bằng số lượng: "không có lỗi chặn" hoặc "1 lỗi chặn, 3 nên sửa". Người đọc không phải tự suy ra.
 
 | Mức | Dòng | Vấn đề | Sửa thành |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `chặn` | `docs/queue.md:31` | "hệ thống sẽ retry": không nêu ai retry, mấy lần | "`PaymentWorker` retry 3 lần, backoff 2s, 4s, 8s" |
 | `nên sửa` | `docs/queue.md:14` | thiếu mục "Biên và lỗi" | payload sai bị trả gì, log ở đâu |
 | `nhỏ` | `docs/queue.md:8` | "nhằm mục đích" | "để" |
 
-Severity:
+Mức độ:
 
-- `chặn`: following the doc produces a wrong action, or no action at all. Missing command, missing condition, a claim the code contradicts.
-- `nên sửa`: a required rubric section is missing, or a vague sentence blocks verification.
-- `nhỏ`: filler, tone drift, formatting.
+- `chặn`: làm theo doc sẽ tạo hành động sai, hoặc không tạo hành động nào. Thiếu lệnh, thiếu điều kiện, một khẳng định mà code bác bỏ.
+- `nên sửa`: thiếu một mục rubric bắt buộc, hoặc một câu mơ hồ chặn việc kiểm chứng.
+- `nhỏ`: chữ đệm, lệch giọng, định dạng.
 
-Present at most 12 findings in full. Beyond that, list `path:line` one per line. An unbounded report gets ignored.
+Trình bày tối đa 12 finding đầy đủ. Hơn thế thì liệt kê `path:line`, mỗi dòng một mục. Report không giới hạn sẽ bị bỏ qua.
 
-## What this skill cannot check
+## Skill này không kiểm được gì
 
-- Truth. It checks that the doc names the command producing a number, not that the number is right. A wrong doc can be perfectly clear and pass.
-- Runtime. Whether the doc describes today or a plan is text evidence only. Doubt: open the code, or mark the finding "chưa xác minh".
-- A format that does not exist. No `docs/index.md`, no project convention: say so. Do not invent a standard and grade against it.
+- Sự thật. Nó kiểm tra doc có nêu lệnh sinh ra con số hay không, không kiểm tra con số đúng hay sai. Doc sai vẫn có thể rõ ràng hoàn hảo và đạt.
+- Runtime. Doc mô tả hôm nay hay một kế hoạch chỉ là bằng chứng văn bản. Nghi ngờ: mở code, hoặc đánh dấu finding là "chưa xác minh".
+- Format không tồn tại. Không có `docs/index.md`, không có convention của project: nói thẳng vậy. Không bịa một chuẩn rồi chấm theo chuẩn đó.
 
-## Boundaries
+## Ranh giới
 
-- `spec-first` owns the process: spec structure, acceptance criteria, the approval loop. This skill owns the prose, including the prose inside a spec. `spec-first` points here for wording and format.
-- `roadmap` owns milestone order, the MVP, `MS-n` IDs, and exit gates in `docs/roadmap.md`. This skill owns the prose through `references/rubric-roadmap.md`. Feature detail still belongs to `spec-first`.
-- `claudish` handles English LLM-speak. `references/wording.md` handles sentence structure and Vietnamese vagueness.
-- One rule, one home. A duplicate found in two files: fix the older copy, do not add a third.
+- `spec-first` sở hữu quy trình: cấu trúc spec, acceptance criteria, vòng lặp duyệt. Skill này sở hữu prose, kể cả prose trong spec. `spec-first` trỏ về đây cho wording và format.
+- `roadmap` sở hữu thứ tự milestone, MVP, ID `MS-n`, và cổng thoát trong `docs/roadmap.md`. Skill này sở hữu prose qua `references/rubric-roadmap.md`. Chi tiết feature vẫn thuộc `spec-first`.
+- `claudish` xử lý tiếng Anh LLM-speak. `references/wording.md` xử lý cấu trúc câu và mơ hồ tiếng Việt.
+- Một luật, một nhà. Trùng lặp thấy ở hai file: sửa bản cũ hơn, không thêm bản thứ ba.
 
-## Rules
+## Luật
 
-- Review mode edits nothing unless asked.
-- Every finding carries a replacement sentence or one concrete action. Without it, the finding is an opinion; drop it.
-- Docs in Vietnamese. Function names, tables, routes, and commands keep their English form.
-- No scores. A score cannot tell anyone which line to fix.
-- Resolved content is canonical. State the agreed behavior without "decided" or "resolved" markers and without history prose. Remove an answered item from an open-question list in the same change that writes the canonical statement and links its decision record.
-- Keep three statuses apart. Decision status lives in the decision record. Implementation status and verification evidence live in the doc header or frontmatter: code state, environment, flag or migration, and the verification command with result, environment, and date. Narrative prose states behavior; it carries none of the three.
+- Chế độ Review không sửa gì trừ khi được yêu cầu.
+- Mỗi finding mang một câu thay thế hoặc một hành động cụ thể. Không có thì finding là ý kiến; bỏ đi.
+- Docs viết bằng tiếng Việt. Tên hàm, bảng, route, và lệnh giữ nguyên dạng tiếng Anh.
+- Không chấm điểm. Điểm không nói được dòng nào cần sửa.
+- Nội dung đã chốt là canonical. Nêu hành vi đã thống nhất mà không có dấu "đã quyết" hay "đã xong" và không có văn lịch sử. Bỏ mục đã trả lời khỏi danh sách câu hỏi mở trong cùng thay đổi ghi câu canonical và link decision record của nó.
+- Giữ ba trạng thái tách riêng. Trạng thái quyết định sống trong decision record. Trạng thái triển khai và bằng chứng kiểm chứng sống trong header hoặc frontmatter của doc: trạng thái code, môi trường, cờ hay migration, và lệnh kiểm chứng kèm kết quả, môi trường, và ngày. Prose kể hành vi; nó không mang cả ba trạng thái nào.

@@ -9,7 +9,7 @@ Một decision record tồn tại để sáu tháng sau có người hỏi "sao 
 ## Phải có
 
 | # | Mục | Câu hỏi phải trả lời được | Ví dụ đạt |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | Quyết định | Một câu khẳng định, không phải chủ đề | "Dùng Postgres advisory lock cho job thanh toán, không dùng Redis lock" |
 | 2 | Ngày và người | Ai quyết, khi nào | "2026-11-30, nhóm backend" |
 | 3 | Bối cảnh | Ràng buộc dẫn tới quyết định | "hai worker chạy song song gây ghi trùng; Redis không nằm trong SLO" |
