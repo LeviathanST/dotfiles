@@ -50,6 +50,12 @@ Việc lớn hơn một lần ngồi thì chia thành nhiều block, mỗi block
 
 Block `Nghỉ` cũng cần điều kiện dừng như block `Làm`.
 
+## Tên việc theo nhóm
+
+Tên việc bắt đầu bằng nhóm việc rồi tới dấu hai chấm, ví dụ `nhen-working: sửa panel` hay `daily: đi bộ`. Người dùng nhắc tới nhóm nào thì dùng đúng tên nhóm đó. Không thuộc nhóm nào thì thôi, không bịa nhóm.
+
+Nhóm là chữ trong tên việc, không phải trường riêng: app không lọc theo nó và hàng đợi không đổi vì nó. Chỉ để nhìn một hàng việc là biết việc thuộc nhóm nào.
+
 ## Bắt đầu và tạm dừng
 
 Nhận việc rồi thì gọi `nhen_start(blockId)`. Nó đặt dấu đang chạy và gắn phiên này vào block, nên các lượt sau bạn có ngữ cảnh của block. Đổi sang việc khác thì gọi `nhen_start` với block đó; mỗi lúc một block chạy, dấu cũ tự mất.

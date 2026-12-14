@@ -1,5 +1,4 @@
 {
-  "plugin": ["/usr/lib/node_modules/opencode-codex-usage"],
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "partner",
   "provider": {

@@ -15,7 +15,16 @@ hl.bind(mod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mod .. " + S", hl.dsp.exec_cmd("grim - | swappy -f -"))
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd([[grim -g "$(slurp)" - | swappy -f -]]))
 
--- Dashboard overlay (quickshell). qs phải chạy sẵn từ autostart.
+-- Herdr app (desktop): focus cửa sổ đang mở, không có thì mở mới.
+-- Cần jq. herdr-app lần gọi thứ hai tự thoát nên không tự focus được.
+hl.bind(mod .. " + T", hl.dsp.exec_cmd([[
+  hyprctl clients -j | jq -e 'any(.[]; .class == "herdr-app")' >/dev/null \
+    && hyprctl dispatch 'hl.dsp.focus({ window = "class:herdr-app" })' \
+    || herdr-app
+]]))
+
+-- Dashboard overlay (quickshell). Config tên `dashboard` nằm ở
+-- ~/.config/quickshell/dashboard/. `qs` phải chạy sẵn từ autostart.
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd("qs -c dashboard ipc call dashboard toggle"))
 
 -- Window functionalities
@@ -48,6 +57,9 @@ hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind(mod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper pick"))
 hl.bind(mod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper random"))
 hl.bind(mod .. " + CTRL + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper next"))
+
+-- Remote access
+hl.bind(mod .. " + SHIFT + R", hl.dsp.exec_cmd("~/.local/bin/remio-restart"))
 
 -- Laptop multimedia keys
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

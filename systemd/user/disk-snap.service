@@ -1,0 +1,8 @@
+[Unit]
+Description=Disk usage snapshot
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/disk-snap snap
+Nice=19
+IOSchedulingClass=idle

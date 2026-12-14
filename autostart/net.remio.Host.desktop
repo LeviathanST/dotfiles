@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Remio Host
+Comment=Remote access to this computer
+Exec=env REMIO_LAUNCH_REASON=autostart /home/leviathanst/.local/bin/remio-host.AppImage --gui
+Icon=net.remio.Host
+X-GNOME-Autostart-enabled=true
+Hidden=true
