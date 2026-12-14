@@ -6,15 +6,22 @@ serve-purpose: Cách viết câu trong docs để giải thích, không phải �
 
 Một câu đúng khi người không biết hệ thống đọc xong không phải hỏi "cái gì", "ở đâu", "khi nào", "ai làm", "kiểm thế nào".
 
-## Bảy quy tắc
+## Chín quy tắc
 
 1. **Gọi tên thực thể.** Mỗi "nó", "cái này", "hệ thống", "file này", "dữ liệu" đổi thành thứ có tên: bảng hay cột, route, hàm, file, người. Không xác định được tham chiếu nghĩa là câu chưa xong.
 2. **Khung hành vi đủ.** Mỗi khẳng định nêu ai hoặc cái gì, kích hoạt là gì, trạng thái trước và sau, và ghi ở đâu nếu có. Thiếu một ô là chỗ để đoán.
 3. **Một từ, một nghĩa.** Định nghĩa thuật ngữ nội bộ ở lần dùng đầu, không đổi sang từ gần nghĩa. "Submission" không phải "file"; "item" không phải "row"; "approve" không phải "apply".
-4. **Thực tế trước ý định.** Câu phải nói rõ cái này đang chạy hay là kế hoạch. `status: implemented` không thay cho việc viết trạng thái hiện tại.
+4. **Thực tế trước ý định.** Thân bài viết hành vi đã chốt thành câu khẳng định theo đúng phạm vi doc tuyên bố. Không gắn nhãn "đã quyết", "chưa triển khai" hay "đã kiểm chứng" vào từng câu. Ba trạng thái nằm ở header hoặc frontmatter: quyết định đã `accepted` chưa, code đã chạy ở môi trường nào với cờ hay migration nào, và lệnh kiểm nào đã chạy với kết quả nào vào ngày nào. `accepted` không có nghĩa là đã triển khai. `implemented` không có nghĩa là đã kiểm chứng. `status: implemented` không thay cho bằng chứng triển khai và kiểm chứng đó.
 5. **Số phải tái lập được.** Mỗi con số đi kèm lệnh hoặc query sinh ra nó. Không chép tay, không "khoảng".
 6. **Viết để kiểm được, không phải để đọc hay.** Người mở file hoặc chạy lệnh phải khẳng định hoặc bác bỏ được câu đó. Cái không kiểm được là ý kiến, và ý kiến không thuộc docs.
 7. **Một danh sách, một file.** Một bảng, một danh sách trường, hay một danh sách bước nằm ở file sở hữu nó; file khác link tới mục đó thay vì chép lại. Bản chép thứ hai sẽ lệch, và bản cũ là bản người đọc tin.
+8. **Chỉ nêu sản phẩm ngoài khi người đọc phải chạm vào nó.** Nêu tên khi phải cài đặt, vận hành, trả tiền, gỡ lỗi hoặc tuân thủ nó, hoặc khi nó là nguồn có trích dẫn của một lesson được mang sang. Không nêu tên chỉ để so sánh. Ranh giới viết theo mục đích và việc loại trừ: thành phần này sở hữu việc gì, không sở hữu việc gì. ADR được nêu lựa chọn bị loại vì lựa chọn là chủ thể của ADR, không phải narrative. Quyết định về một repo khác không đổi dependency, ranh giới hay tính tương thích của sản phẩm này thuộc working notes, không thuộc decision log của sản phẩm. Lesson không nêu tên sản phẩm tiền nhiệm. Viết bài học, hệ quả nếu thiếu và vì sao. Tên tiền nhiệm chỉ xuất hiện trong decision record khi chủ thể của quyết định là chính nó.
+9. **Nhiều thông tin độc lập thì bullet.** Một đoạn một ý chưa đủ khi đoạn chứa nhiều quan hệ độc lập. Tách mỗi quan hệ thành một bullet.
+   Sai: "Một project có nhiều brief. Một brief có nhiều run. Một run thuộc một brief."
+   Đúng:
+   - Một project có nhiều brief.
+   - Một brief có nhiều run.
+   - Một run thuộc một brief.
 
 Phép thử một câu: đưa câu đó cho người không biết hệ thống. Nếu họ phải hỏi "cái gì?", "ở đâu?", "khi nào?", "ai làm?", "kiểm thế nào?", câu đó chưa xong.
 

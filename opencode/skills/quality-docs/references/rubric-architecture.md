@@ -26,6 +26,8 @@ Doc kiến trúc trả lời "hình dạng này là gì và vì sao". Nó không
 - Không nêu bảng dữ liệu, nên không ai biết ai được ghi.
 - Trộn hướng dẫn cài đặt vào doc kiến trúc. Cài đặt thuộc runbook.
 - Kể lại lịch sử ("ban đầu là monolith"). Chỉ giữ ràng buộc còn hiệu lực.
+- Giữ marker "đã quyết", "đã xử lý" hay "chưa triển khai" trong đoạn mô tả hành vi, hoặc giữ câu hỏi đã có trả lời trong danh sách câu hỏi mở. Câu trả lời chuyển thành hành vi canonical kèm link ADR; danh sách mở chỉ giữ câu chưa trả lời.
+- Định nghĩa ranh giới bằng so sánh với sản phẩm ngoài ("không giống X", "tốt hơn Y"). Viết ranh giới theo mục đích: thành phần này sở hữu và không sở hữu việc gì.
 
 ## Kiểm nhanh
 

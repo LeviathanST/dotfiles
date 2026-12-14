@@ -1,6 +1,6 @@
 ---
 name: quality-docs
-description: Use when reviewing a project doc (architecture note, implementation note, runbook, decision record, README section) or writing one. Checks the doc carries the content its type needs, follows the project format, and reads in human voice. Reports findings as file:line plus a replacement sentence. Skip for changelogs, generated API dumps, and inline comments.
+description: Use when reviewing a project doc (architecture note, implementation note, runbook, decision record, lesson file, README section) or writing one. Checks the doc carries the content its type needs, follows the project format, and reads in human voice. Reports findings as file:line plus a replacement sentence. Skip for changelogs, generated API dumps, and inline comments.
 ---
 
 # Quality Docs
@@ -8,7 +8,7 @@ description: Use when reviewing a project doc (architecture note, implementation
 A doc is good when a reader who does not know the system can act on it without asking. This skill audits that, and supplies the same rules at write time.
 
 - Sentence and word rules: `references/wording.md`.
-- Content rubric by doc type: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`.
+- Content rubric by doc type: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`.
 - Worked report: `references/example-report.md`.
 
 ## Two modes
@@ -25,7 +25,7 @@ Never mix them in one turn. Reporting and editing together hides which sentence 
 1. Read `docs/index.md` and the project `AGENTS.md`. A project format wins where it is stricter than these rubrics. With no project format, the rubric is the floor.
 2. Read the whole doc. Never audit from a sample.
 3. Classify by section, not by file. A runbook with an architecture preamble gets two rubrics. Unsure: default to `rubric-implementation`, the loosest.
-4. Format check, cheap and first: status in frontmatter, one paragraph of purpose within the first ten lines, scope in and out, an entry in the docs index, links resolve, no second copy of a table another file owns.
+4. Format check, cheap and first: status in frontmatter, one paragraph of purpose within the first ten lines, scope in and out, an entry in the docs index, links resolve, no second copy of a table another file owns, and a scan for paragraphs over 200 characters holding three or more independent relations. Report each such paragraph as `nên sửa` with a bulleted replacement.
 5. Content check against the rubric of each section. A missing item is a finding only when the doc type requires it. Do not invent requirements for a doc that never claimed that type.
 6. Wording check. Every vague sentence needs a replacement, not a complaint.
 7. Verify each finding by quoting the line. Cannot quote it, drop it.
@@ -74,3 +74,5 @@ Present at most 12 findings in full. Beyond that, list `path:line` one per line.
 - Every finding carries a replacement sentence or one concrete action. Without it, the finding is an opinion; drop it.
 - Docs in Vietnamese. Function names, tables, routes, and commands keep their English form.
 - No scores. A score cannot tell anyone which line to fix.
+- Resolved content is canonical. State the agreed behavior without "decided" or "resolved" markers and without history prose. Remove an answered item from an open-question list in the same change that writes the canonical statement and links its decision record.
+- Keep three statuses apart. Decision status lives in the decision record. Implementation status and verification evidence live in the doc header or frontmatter: code state, environment, flag or migration, and the verification command with result, environment, and date. Narrative prose states behavior; it carries none of the three.
