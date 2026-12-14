@@ -1,7 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "partner",
-  "plugins": ["-herdr-review.record"],
   "provider": {
     "nube": {
       "npm": "@ai-sdk/openai-compatible",
