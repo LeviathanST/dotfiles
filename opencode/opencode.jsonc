@@ -1,0 +1,39 @@
+{
+  "plugin": ["/usr/lib/node_modules/opencode-codex-usage"],
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "partner",
+  "provider": {
+    "nube": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Nube.sh",
+      "options": {
+        "baseURL": "https://ai.nube.sh/api/v1",
+      },
+      "models": {
+        "DeepSeek-V4-Flash": {
+          "name": "Deepseek V4 Flash",
+        },
+      },
+    },
+  },
+  "mcp": {
+    "servers": {
+      "nhen": {
+        "type": "local",
+        "command": [
+          "bun",
+          "/home/leviathanst/workspaces/idea-xamlz/chuabiettengi/mcp/index.ts"
+        ]
+      }
+    },
+  },
+  // "permissions": [
+  //   { "action": "read", "resource": "*", "effect": "allow" },
+  //   { "action": "edit", "resource": "*", "effect": "allow" },
+  //   { "action": "glob", "resource": "*", "effect": "allow" },
+  //   { "action": "grep", "resource": "*", "effect": "allow" },
+  //   { "action": "shell", "resource": "*", "effect": "allow" },
+  //   { "action": "webfetch", "resource": "*", "effect": "allow" },
+  //   { "action": "websearch", "resource": "*", "effect": "allow" }
+  // ]
+}

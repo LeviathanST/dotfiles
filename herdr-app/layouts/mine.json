@@ -56,19 +56,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         },
         "8": {
@@ -98,19 +85,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         },
         "12": {
@@ -140,19 +114,6 @@
                 }
               }
             }
-          },
-          "panel": {
-            "background": "background",
-            "corners": {
-              "radii": [
-                11,
-                11,
-                11,
-                11
-              ],
-              "outside": "chrome"
-            },
-            "padding": 0
           }
         }
       }
@@ -215,11 +176,11 @@
         {
           "id": "tree",
           "type": "block",
-          "size": {
-            "weight": 1
-          },
           "content": {
             "mod": "tree"
+          },
+          "size": {
+            "weight": 1
           }
         }
       ],
@@ -306,37 +267,23 @@
                   "background": "border"
                 },
                 {
-                  "id": "panel",
+                  "id": "nhen",
                   "type": "column",
                   "children": [
                     {
-                      "id": "panel-body",
-                      "type": "stack",
-                      "children": [
-                        {
-                          "id": "changes",
-                          "type": "block",
-                          "content": {
-                            "mod": "changes",
-                            "props": {
-                              "bare": true
-                            }
-                          }
-                        }
-                      ],
-                      "active": "files"
+                      "id": "nhen-body",
+                      "type": "block",
+                      "content": {
+                        "mod": "nhen"
+                      }
                     }
                   ],
                   "size": {
-                    "px": 368
+                    "px": 440
                   },
-                  "min": 280,
-                  "max": 900,
-                  "hidden": true,
-                  "padding": [
-                    1,
-                    0
-                  ]
+                  "min": 320,
+                  "max": 720,
+                  "hidden": true
                 }
               ],
               "background": "background",

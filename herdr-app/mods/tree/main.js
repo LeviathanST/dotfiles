@@ -27,18 +27,21 @@ function stops() {
 }
 
 // Move one stop from where the person is. An agent row takes the focus; a space
-// row shows that space. The position is the shown agent, else the shown space's
-// row; an agent shown in a space with other agents starts at that space's first stop.
+// row shows that space. The position is a row of the shown space: its agent only
+// when that agent really belongs to it, else its space row (AC-15, AC-16).
 function step(dir) {
   const rows = stops();
   if (rows.length < 2) return;
   const here = focused();
-  let from = rows.findIndex((r) => r.agent && r.agent === here?.agent);
-  if (from < 0) from = rows.findIndex((r) => r.space && r.space === here?.space && !r.agent);
-  if (from < 0) {
-    const first = rows.findIndex((r) => r.space === here?.space);
-    from = first < 0 ? (dir > 0 ? -1 : rows.length) : first - dir;
-  }
+  const inShown = (r) => r && r.space === here?.space;
+  // AC-16: focused().agent names the first agent in the list even when the shown
+  // tab has none, so it may not anchor. Use it only inside the shown space.
+  const ownAgent = rows.findIndex((r) => r.agent && r.agent === here?.agent && inShown(r));
+  const ownSpace = rows.findIndex((r) => r.space && r.space === here?.space && !r.agent);
+  const firstOfShown = rows.findIndex(inShown);
+  let from = ownAgent >= 0 ? ownAgent : ownSpace >= 0 ? ownSpace : firstOfShown;
+  // Nothing of the shown space is a stop: step from just outside it.
+  if (from < 0) from = dir > 0 ? -1 : rows.length;
   const row = rows[(((from + dir) % rows.length) + rows.length) % rows.length];
   if (row.agent) run("agent.focus", { terminal: row.agent });
   else run("space.select", { id: row.space });
@@ -78,7 +81,14 @@ export default class Tree extends View {
     const t = theme();
     const closed = new Set(folded());
     const all = agents();
-    const shown = focused()?.agent;
+    const here = focused();
+    const activeSpace = here?.space ?? spaces().find((s) => s.active)?.id ?? null;
+    const tabAgents = all.filter((a) => a.tab === here?.tab);
+    // When the shown tab has no agent, focused().agent still names one from the
+    // space (or the first in order). Do not let that row claim to be current;
+    // the space row marks where the person is instead. AC-16.
+    const shown = tabAgents.some((a) => a.address === here?.agent) ? here.agent : null;
+    const spaceShown = !tabAgents.length;
     const rows = [];
     const order = [];
 
@@ -102,7 +112,7 @@ export default class Tree extends View {
           .rounded(7)
           .text_size(12.5)
           .text_color(t.muted)
-          .when(!kids.length && space.active, (el) => el.bg(t.selected))
+          .when(space.id === activeSpace && spaceShown, (el) => el.bg(t.selected))
           .hover((s) => s.bg(t.hover))
           .cursor_pointer()
           .on_click(() => run("space.select", { id: space.id }))
