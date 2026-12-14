@@ -9,7 +9,7 @@ Doc implementation trả lời "cái này chạy thế nào, hôm nay". Không p
 ## Phải có
 
 | # | Mục | Câu hỏi phải trả lời được | Ví dụ đạt |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | Mục đích | Giải quyết gì, cho ai | một đoạn, không phải danh sách tính năng |
 | 2 | Trạng thái | Ba trục tách riêng ở header: quyết định đã `accepted` chưa và link ADR ở đâu; code đã merge hay đã chạy chưa; cờ nào bật, migration nào đã chạy, môi trường nào; kiểm chứng bằng lệnh nào, kết quả ra sao, ở môi trường và ngày nào | "ADR-014 `accepted`; `feature.payments` bật ở staging; migration `0042` đã chạy prod ngày 2026-11-30; `go test ./payments -run TestRetry` pass ở staging ngày 2026-12-01" |
 | 3 | Luồng chính | Bước 1..n, mỗi bước có tên hàm, route, hoặc bảng | "`POST /orders` ghi `orders`, phát `order.created`, `PaymentWorker` nhận" |
