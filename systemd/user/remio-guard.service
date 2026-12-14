@@ -1,0 +1,12 @@
+[Unit]
+Description=Remio capture guard (auto-restart khi portal session chết)
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/remio-guard
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

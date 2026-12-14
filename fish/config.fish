@@ -56,3 +56,7 @@ fish_add_path -aP "$HOME/workspaces/zig/nullclaw/zig-out/bin"
 export PATH="/home/leviathanst/.amp/bin:$PATH"
 set -x ENABLE_LSP_TOOL true
 alias claude-godot="ENABLE_LSP_TOOL=true claude"
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/leviathanst/.local/bin" $PATH
