@@ -13,6 +13,24 @@ description: Dùng khi bắt đầu một project mới, quay lại một projec
 - Một việc đi qua nhiều stage và việc chọn từng entry point lặp lại.
 - Không dùng cho task đơn lẻ, bugfix, refactor không đổi hành vi, sửa cơ khí. Việc đó xử lý thẳng, theo luật skip của chính skill liên quan.
 
+## Định cỡ workflow
+
+Trước khi vào bảng stage, đọc nhãn của project và trả lời ba câu hỏi định cỡ:
+
+1. Làm trong một đợt ngồi rồi thôi, hay quay lại nhiều lần trong nhiều tuần?
+2. Sai hoặc mất thì ai chịu: chỉ mình bạn, hay còn người khác, dữ liệu thật, hay tiền bạc?
+3. Quyết định làm ra có sửa lại rẻ không, hay là kiến trúc và migration khó rút?
+
+| Mức | Cách dùng stage |
+| --- | --- |
+| Ăn liền | Bỏ stage 2. Code và docs tối thiểu chạy thẳng. Spec rút còn vài dòng ngay trong lúc làm, không file spec riêng. `/verify` thay bằng chạy test hoặc kiểm tay và ghi kết quả vào commit |
+| Thường | Đủ bảng dưới. Stage 2 chỉ khi project đi qua nhiều milestone |
+| Nặng | Như mức thường, cộng các chốt bắt buộc: roadmap, `docs/rules.md` đầy đủ, `/verify` trước khi merge, audit project-ready trước khi đóng milestone |
+
+Định cỡ lúc đầu hay lạc quan. Nâng cỡ ngay khi có tín hiệu: xuất hiện người dùng thật thứ hai hoặc dữ liệu thật phải giữ; đụng migration hay quyết định kiến trúc khó rút; kéo dài quá đợt thứ hai mà chưa xong, hoặc có người hay session khác bắt đầu làm vào.
+
+Chặn chiều ngược lại: workflow nặng chỉ đáng khi có người đọc artifact trong tương lai xác định được, là bạn sau này, một agent mới, hay đồng đội. Không có người đọc đó thì cắt artifact, không giữ vì cho xứng tầm.
+
 ## Stage hiện tại đọc từ artifact
 
 Stage hiện tại là stage sớm nhất mà artifact đầu ra của nó chưa đạt. Đọc repo trước khi kết luận, không hỏi trí nhớ của người dùng khi artifact đã trả lời được.
@@ -45,11 +63,24 @@ Khi người dùng hỏi project sẵn sàng chưa, còn thiếu gì, hoặc yê
 
 | Việc | Vào bằng | Khi nào |
 | --- | --- | --- |
-| Viết hoặc review doc bất kỳ | Skill `quality-docs` | Mọi lúc viết doc. `spec-first` tự kéo nó khi viết spec, không cần đi qua bảng này |
+| Viết hoặc review doc bất kỳ | Skill `quality-docs` | Mọi lúc viết doc |
 | Văn bản tiếng Anh kiểu LLM-speak | Skill `claudish` | Plan, issue body, văn bản tiếng Anh cần viết thẳng |
 | Việc của hôm nay, block `Làm` và `Nghỉ` | Skill `nhen` | Khi người dùng nói về hôm nay hoặc block đang chạy |
 
 Ba việc này chạy song song với mọi stage. Đừng biến chúng thành stage bắt buộc trong một project không cần.
+
+## Bản đồ sở hữu
+
+Mỗi thành phần có một nhà. Câu định nghĩa phạm vi nằm ở bảng này, không nằm trong từng skill.
+
+| Thành phần | Nhà | Sở hữu |
+| --- | --- | --- |
+| Feature spec, `AC-n`, `UC-n` | `spec-first` | cấu trúc spec, vòng duyệt, acceptance criteria |
+| `docs/roadmap.md`, `MS-n` | `roadmap` | thứ tự milestone, MVP, cổng thoát |
+| Prose, format, rubric của mọi doc | `quality-docs` | luật câu, index docs, rubric theo loại |
+| Tiếng Anh kiểu LLM | `claudish` | câu và từ tiếng Anh |
+| Block hôm nay | `nhen` | block `Làm` và `Nghỉ` |
+| Routing, định cỡ, audit | `project-workflow` | bảng stage, ba mức, project-ready |
 
 ## Luật
 

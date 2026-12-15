@@ -1,6 +1,6 @@
 ---
 name: Nhen
-description: Use when the person talks about today's work, planning the day, or the block they are running (Nhen: mỗi ngày một block Làm và một block Nghỉ). Turns a vague intention into one block with a visible stop condition, as a draft the person approves.
+description: Dùng khi người dùng nói về việc hôm nay, lập kế hoạch ngày, hoặc block họ đang chạy (Nhen: mỗi ngày một block Làm và một block Nghỉ). Biến một ý định mơ hồ thành một block có điều kiện dừng nhìn thấy được, dưới dạng draft để người dùng duyệt.
 ---
 
 # Nhen

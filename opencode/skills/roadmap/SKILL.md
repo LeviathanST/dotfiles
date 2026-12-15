@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Dùng khi bắt đầu hoặc lập lại kế hoạch cho một project kéo dài qua nhiều milestone, khi định nghĩa MVP, khi sắp xếp thứ tự milestone, hoặc khi quyết định làm tiếp việc gì. Biến tương lai thành docs/roadmap.md với ID MS-n ổn định, mỗi milestone một kết quả và một cổng thoát. Bỏ qua với một feature đơn lẻ (spec-first sở hữu việc đó), bugfix, refactor không đổi hành vi, và project kết thúc trong một đợt ngắn.
+description: Dùng khi bắt đầu hoặc lập lại kế hoạch cho một project kéo dài qua nhiều milestone, khi định nghĩa MVP, khi sắp xếp thứ tự milestone, hoặc khi chọn milestone kế tiếp. Biến tương lai thành docs/roadmap.md với ID MS-n ổn định, mỗi milestone một kết quả và một cổng thoát. Bỏ qua với một feature đơn lẻ, bugfix, refactor không đổi hành vi, và project kết thúc trong một đợt ngắn.
 ---
 
 # Roadmap
@@ -15,7 +15,7 @@ Roadmap sở hữu thứ tự và điều kiện kết thúc. Nó không phải 
 - Định nghĩa MVP: milestone đầu tiên có cổng thoát chứng minh được giá trị lõi cho một người dùng có tên.
 - Lập lại kế hoạch: đổi thứ tự, bỏ milestone, hoặc đưa milestone kế tiếp vào chi tiết.
 - Người dùng hỏi rõ: "roadmap", "MVP gồm gì", "làm tiếp cái gì", "project đi qua những giai đoạn nào".
-- Không phải việc này: một feature (đó là `spec-first`), bugfix, refactor không đổi hành vi, sửa cơ khí. Project kết thúc trong một đợt ngắn không cần file roadmap.
+- Không phải việc này: một feature đơn lẻ, bugfix, refactor không đổi hành vi, sửa cơ khí. Project kết thúc trong một đợt ngắn không cần file roadmap.
 
 ## ID
 
@@ -25,8 +25,8 @@ Roadmap sở hữu thứ tự và điều kiện kết thúc. Nó không phải 
 
 ```text
 roadmap.md  MS-n: thứ tự, kết quả, cổng thoát
-  -> feature spec  AC-n, UC-n   (spec-first sở hữu)
-    -> docs/rules.md  BR-n     (business rule sở hữu)
+  -> feature spec  AC-n, UC-n
+    -> docs/rules.md  BR-n
 ```
 
 Milestone trích spec bằng path. Nó không bao giờ chép acceptance criterion, business rule, hay danh sách task. Dòng chép thành nhà thứ hai, và hai bản sao sẽ lệch nhau lặng lẽ.
@@ -67,13 +67,13 @@ Một khối Mermaid nằm trên các mục milestone. Nó là view dẫn xuất
 6. Đóng milestone khi cổng thoát của nó có bằng chứng: các spec nó trích đã implemented và đã kiểm chứng. Tick checkbox của milestone, không đổi gì khác.
 7. Lập lại kế hoạch công khai: đổi thứ tự, bỏ, hoặc mở rộng milestone kế tiếp ngay trong file, kèm lý do ở chỗ người dùng thấy được. Không bao giờ viết lại lịch sử lặng lẽ.
 
-Kiểm đồng bộ ba chiều khi đóng milestone và khi `project-workflow` chạy audit project-ready: checkbox của milestone, `status` của các spec nó trích, và `git log --grep 'AC-n'` theo các acceptance criteria của spec đó phải khớp nhau. Lệch một chiều thì chưa đóng milestone; sửa roadmap hoặc spec trước, không tick cho xong.
+Kiểm đồng bộ ba chiều khi đóng milestone hoặc khi audit project-ready: checkbox của milestone, `status` của các spec nó trích, và `git log --grep 'AC-n'` theo các acceptance criteria của spec đó phải khớp nhau. Lệch một chiều thì chưa đóng milestone; sửa roadmap hoặc spec trước, không tick cho xong.
 
 ## Viết
 
 Cấu trúc, ID, và vòng lặp duyệt là việc của skill này. Chữ viết không phải.
 
-Load skill `quality-docs` trước khi viết prose. Nó sở hữu luật câu, luật index docs, và `references/rubric-roadmap.md` cho loại doc này. Không chép luật của nó vào đây.
+Load skill `quality-docs` trước khi viết prose. Không chép luật của nó vào đây.
 
 Docs bằng tiếng Việt. `MS-n`, path tới spec, và từ khoá Mermaid giữ nguyên dạng chính xác.
 
@@ -90,4 +90,4 @@ Docs bằng tiếng Việt. `MS-n`, path tới spec, và từ khoá Mermaid gi�
 - Không ngày tháng mặc định. Thứ tự và phụ thuộc mang kế hoạch.
 - Không chép `AC-n`, `BR-n`, hay nội dung spec vào roadmap. Link bằng path.
 - `MS-n` ổn định, không đánh số lại. Milestone bị bỏ vẫn hiện kèm lý do.
-- Không lặp lại điều `spec-first`, `quality-docs`, hay `docs/rules.md` đã nói. Một luật, một nhà.
+- Một luật, một nhà.

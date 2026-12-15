@@ -1,78 +1,78 @@
 ---
 name: spec-first
-description: Use when a change alters behavior: a new feature, a rewritten flow, a changed API or data contract, or a new business rule. Turns a discussion into a written spec the human approves before any code exists, and keeps code mapped to numbered acceptance criteria. Skip for typos, formatting, refactors with no behavior change, dependency bumps, and docs-only edits.
+description: Dùng khi một thay đổi làm đổi hành vi: feature mới, flow mới hoặc viết lại, API hoặc hợp đồng dữ liệu đổi, hoặc business rule mới hay đổi. Biến thảo luận thành feature spec được người dùng duyệt trước khi có code, và giữ code map 1:1 với acceptance criteria đánh số. Bỏ qua với typo, format, refactor không đổi hành vi, nâng dependency, và sửa docs thuần.
 ---
 
 # Spec-first
 
-The spec is the review surface. The human cannot audit code line by line; they can audit a table. Everything here exists to keep that table small and true.
+Spec là bề mặt review. Người dùng không audit được code từng dòng; họ audit được một bảng. Mọi thứ ở đây tồn tại để giữ bảng đó nhỏ và đúng.
 
-- Skeleton to copy: `templates/feature-spec.md`. Copy the file, never retype it from memory.
-- Worked examples: `references/example-spec.md` and `references/anti-patterns.md`.
+- Skeleton để chép: `templates/feature-spec.md`. Chép file, không chép lại từ trí nhớ.
+- Ví dụ mẫu: `references/example-spec.md` và `references/anti-patterns.md`.
 
-## When this applies
+## Khi nào áp dụng
 
-- A new feature, a new or rewritten flow, a changed API or data contract, a new or changed business rule.
-- Not this: typo, formatting, refactor with no behavior change, dependency bump, docs-only edit. Those must still preserve meaning.
-- Unsure: ask one question with options.
+- Feature mới, flow mới hoặc viết lại, API hoặc hợp đồng dữ liệu đổi, business rule mới hoặc đổi.
+- Không phải việc này: typo, format, refactor không đổi hành vi, nâng dependency, sửa docs thuần. Những việc đó vẫn phải giữ nguyên nghĩa.
+- Không chắc: hỏi một câu kèm lựa chọn.
 
-## Three kinds of ID
+## Ba loại ID
 
-| ID | Scope | Lives in | Example |
-|---|---|---|---|
-| `BR-n` | the whole product | `docs/rules.md` | `BR-4: Email là duy nhất trên toàn hệ thống` |
-| `AC-n` | one feature | the acceptance table of the feature spec | `AC-2: Lọc theo cấp độ trả về đúng số kết quả` |
-| `UC-n` | one flow | the feature spec, only when the feature has more than one flow | `UC-3: Người chưa đăng nhập mở link chia sẻ` |
+| ID | Phạm vi | Sống ở | Ví dụ |
+| --- | --- | --- | --- |
+| `BR-n` | toàn sản phẩm | `docs/rules.md` | `BR-4: Email là duy nhất trên toàn hệ thống` |
+| `AC-n` | một feature | bảng acceptance của feature spec | `AC-2: Lọc theo cấp độ trả về đúng số kết quả` |
+| `UC-n` | một flow | feature spec, chỉ khi feature có hơn một flow | `UC-3: Người chưa đăng nhập mở link chia sẻ` |
 
-A business rule never lives inside a feature spec. It holds across features, so it gets one home in `docs/rules.md` and features cite it as `(BR-4)`. A rule buried in one screen's spec gets violated by the second screen, and nobody notices.
+Business rule không bao giờ sống trong một feature spec. Nó đúng xuyên nhiều feature, nên có một nhà ở `docs/rules.md` và các feature trích nó dưới dạng `(BR-4)`. Một rule chôn trong spec của một màn hình sẽ bị màn hình thứ hai vi phạm, và không ai phát hiện.
 
-IDs are stable. Never renumber. Remove a rule only when nothing cites it, and say which commits cited it.
+ID ổn định. Không bao giờ đánh số lại. Chỉ xoá một rule khi không còn gì trích tới nó, và nói rõ những commit nào đã trích nó.
 
-## The acceptance table
+## Bảng acceptance
 
 | ID | Điều kiện | Cách kiểm |
-|---|---|---|
+| --- | --- | --- |
 | `AC-1` | Đăng ký với email đã tồn tại trả 409 | `AuthTest#duplicateEmail` |
 
-- Điều kiện is a constraint in the present tense, checkable by someone who does not know the code.
-- Cách kiểm is a test name, a command, or an exact manual step with input. Cannot fill it means the criterion does not exist yet. Say so; do not write a vague line.
-- No checkboxes in docs. The checklist belongs in the PR or the issue.
+- Điều kiện là một ràng buộc ở thì hiện tại, kiểm được bởi người không biết code.
+- Cách kiểm là tên test, một lệnh, hoặc bước thủ công chính xác kèm input. Không điền được nghĩa là criterion chưa tồn tại. Nói thẳng vậy; đừng viết dòng mơ hồ.
+- Không checkbox trong docs. Checklist thuộc về PR hoặc issue.
 
-## The loop
+## Vòng lặp
 
-1. Discuss. Write nothing.
-2. List your assumptions, numbered. Ask the human to correct them.
-3. Present an outline: the sections, the point of each, and what you deliberately leave out. Wait for approval.
-4. Write. Stop at the end of the turn. Approval and the next step happen in the following turn; never roll into code in the same turn.
-5. Implement 1:1 with the spec. No feature, flow, or behavior the spec does not state. A gap or a contradiction: stop, ask, fix the spec first.
-6. Converge: run `/verify` in a fresh session. It maps the diff to AC IDs and names every change nothing asked for.
-7. Record: the commit subject cites the AC IDs it satisfies. `git log --grep 'AC-12'` is then the implementation record. No separate changelog file.
+1. Thảo luận. Chưa viết gì.
+2. Liệt kê assumptions, đánh số. Mời người dùng sửa.
+3. Trình dàn ý: các mục, ý của từng mục, và việc cố ý để ngoài. Chờ duyệt.
+4. Viết. Dừng ở cuối lượt. Duyệt và bước tiếp theo diễn ra ở lượt sau; không bao giờ lăn vào code cùng lượt.
+5. Implement 1:1 với spec. Không feature, flow, hay hành vi nào spec không nêu. Gap hoặc mâu thuẫn: dừng, hỏi, sửa spec trước.
+6. Converge: chạy `/verify` trong session mới. Nó map diff tới AC ID và nêu mọi thay đổi không được yêu cầu.
+7. Ghi lại: commit subject trích AC ID nó thỏa. `git log --grep 'AC-12'` khi đó là bản ghi implementation. Không file changelog riêng.
 
-## What a spec must contain
+## Một spec phải có gì
 
-- One paragraph: what this is and why it exists, for whom.
-- Scope: what is inside, and explicitly what is outside. The outside list is what stops scope creep. An empty one means the feature is unbounded.
-- The acceptance table.
-- Open questions, written down so they do not get decided silently during implementation.
-- Status in frontmatter: `draft` / `approved` / `implemented`.
+- Một đoạn: cái này là gì và vì sao nó tồn tại, cho ai.
+- Phạm vi: cái gì ở trong, và nêu rõ cái gì ở ngoài. Danh sách ngoài là thứ chặn scope creep. Danh sách rỗng nghĩa là feature không biên.
+- Bảng acceptance.
+- Câu hỏi mở, viết xuống để chúng không bị quyết lặng lẽ trong lúc implement.
+- Status trong frontmatter: `draft` / `approved` / `implemented`.
 
-## Writing the spec
+## Viết spec
 
-Structure, IDs, and the approval loop are this skill's job. Wording is not.
+Cấu trúc, ID, và vòng lặp duyệt là việc của skill này. Chữ viết không phải.
 
-Load skill `quality-docs` before writing prose. It owns the seven sentence rules, the docs index rule, and the rubric for each doc type. Do not copy its rules here.
+Load skill `quality-docs` trước khi viết prose. Không chép luật của nó vào đây.
 
-Mechanical edits (spelling, formatting) only have to preserve meaning; content edits go through those rules.
+Sửa cơ khí (chính tả, định dạng) chỉ cần giữ nguyên nghĩa; sửa nội dung phải qua các luật đó.
 
-## Honest limits
+## Giới hạn trung thực
 
-- A spec the human approved without reading is worse than no spec: it launders the agent's decisions as the human's. Keep the acceptance table to one screen; if it does not fit, split the feature.
-- `/verify` proves evidence exists, not that the behavior is correct.
-- If the same agent writes both the spec and its tests, a wrong interpretation passes both. The cheapest defence is the human editing the Cách kiểm column before approving.
+- Một spec người dùng duyệt mà không đọc còn tệ hơn không có spec: nó rửa quyết định của agent thành của người dùng. Giữ bảng acceptance trong một màn hình; không vừa thì tách feature.
+- `/verify` chứng minh bằng chứng tồn tại, không chứng minh hành vi đúng.
+- Nếu cùng một agent viết cả spec lẫn test của nó, một cách hiểu sai sẽ pass cả hai. Cách phòng rẻ nhất là người dùng sửa cột Cách kiểm trước khi duyệt.
 
-## Rules
+## Luật
 
-- Never write a rule, a flow, or a number the human has not agreed to.
-- Mechanical edits (typo, format) skip this process and must preserve meaning.
-- Do not repeat what `AGENTS.md` already says. One rule, one home.
-- Vietnamese for docs and discussion; English for code identifiers and commit subjects.
+- Không bao giờ viết rule, flow, hay con số nào người dùng chưa đồng ý.
+- Sửa cơ khí (typo, format) bỏ qua quy trình này và phải giữ nguyên nghĩa.
+- Không lặp lại điều `AGENTS.md` đã nói. Một luật, một nhà.
+- Tiếng Việt cho docs và thảo luận; tiếng Anh cho code identifier và commit subject.

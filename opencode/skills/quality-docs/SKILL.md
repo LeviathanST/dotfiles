@@ -62,13 +62,6 @@ Trình bày tối đa 12 finding đầy đủ. Hơn thế thì liệt kê `path:
 - Runtime. Doc mô tả hôm nay hay một kế hoạch chỉ là bằng chứng văn bản. Nghi ngờ: mở code, hoặc đánh dấu finding là "chưa xác minh".
 - Format không tồn tại. Không có `docs/index.md`, không có convention của project: nói thẳng vậy. Không bịa một chuẩn rồi chấm theo chuẩn đó.
 
-## Ranh giới
-
-- `spec-first` sở hữu quy trình: cấu trúc spec, acceptance criteria, vòng lặp duyệt. Skill này sở hữu prose, kể cả prose trong spec. `spec-first` trỏ về đây cho wording và format.
-- `roadmap` sở hữu thứ tự milestone, MVP, ID `MS-n`, và cổng thoát trong `docs/roadmap.md`. Skill này sở hữu prose qua `references/rubric-roadmap.md`. Chi tiết feature vẫn thuộc `spec-first`.
-- `claudish` xử lý tiếng Anh LLM-speak. `references/wording.md` xử lý cấu trúc câu và mơ hồ tiếng Việt.
-- Một luật, một nhà. Trùng lặp thấy ở hai file: sửa bản cũ hơn, không thêm bản thứ ba.
-
 ## Luật
 
 - Chế độ Review không sửa gì trừ khi được yêu cầu.
