@@ -63,11 +63,24 @@ Khi người dùng hỏi project sẵn sàng chưa, còn thiếu gì, hoặc yê
 
 | Việc | Vào bằng | Khi nào |
 | --- | --- | --- |
-| Viết hoặc review doc bất kỳ | Skill `quality-docs` | Mọi lúc viết doc. `spec-first` tự kéo nó khi viết spec, không cần đi qua bảng này |
+| Viết hoặc review doc bất kỳ | Skill `quality-docs` | Mọi lúc viết doc |
 | Văn bản tiếng Anh kiểu LLM-speak | Skill `claudish` | Plan, issue body, văn bản tiếng Anh cần viết thẳng |
 | Việc của hôm nay, block `Làm` và `Nghỉ` | Skill `nhen` | Khi người dùng nói về hôm nay hoặc block đang chạy |
 
 Ba việc này chạy song song với mọi stage. Đừng biến chúng thành stage bắt buộc trong một project không cần.
+
+## Bản đồ sở hữu
+
+Mỗi thành phần có một nhà. Câu định nghĩa phạm vi nằm ở bảng này, không nằm trong từng skill.
+
+| Thành phần | Nhà | Sở hữu |
+| --- | --- | --- |
+| Feature spec, `AC-n`, `UC-n` | `spec-first` | cấu trúc spec, vòng duyệt, acceptance criteria |
+| `docs/roadmap.md`, `MS-n` | `roadmap` | thứ tự milestone, MVP, cổng thoát |
+| Prose, format, rubric của mọi doc | `quality-docs` | luật câu, index docs, rubric theo loại |
+| Tiếng Anh kiểu LLM | `claudish` | câu và từ tiếng Anh |
+| Block hôm nay | `nhen` | block `Làm` và `Nghỉ` |
+| Routing, định cỡ, audit | `project-workflow` | bảng stage, ba mức, project-ready |
 
 ## Luật
 

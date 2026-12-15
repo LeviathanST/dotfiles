@@ -28,7 +28,7 @@ Một roadmap tồn tại để trả lời "project đi qua những giai đoạ
 - Sơ đồ lệch thứ tự với bảng, hoặc xuất PNG không sửa chữ được, không diff được.
 - Xoá milestone đã bỏ thay vì đánh dấu `dropped` kèm lý do. Xoá là xoá lịch sử quyết định.
 - Ngày tháng mặc định cho từng milestone. Ngày trôi qua mà roadmap không đổi thì roadmap là lời nói dối.
-- Roadmap tự nhận là phê duyệt để code. Phê duyệt code thuộc về `spec-first`.
+- Roadmap tự nhận là phê duyệt để code. Phê duyệt code thuộc về feature spec.
 
 ## Kiểm nhanh
 

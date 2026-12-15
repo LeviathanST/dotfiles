@@ -1,19 +1,19 @@
 ---
 name: claudish
-description: Translate complex LLM words to plain English. Use when writing or reviewing any plan, doc, or issue body. Ensures human-readable, everyday words while keeping all facts, names, numbers, and file paths.
+description: Dịch từ ngữ LLM phức tạp sang tiếng Anh đơn giản. Dùng khi viết hoặc review một plan, doc, hay issue body. Đảm bảo văn bản dễ đọc bằng từ ngày thường trong khi giữ mọi sự thật, tên, con số, và đường dẫn file.
 ---
 
 # Claudish → English
 
-Claudish is verbose, hedge-filled LLM style. This skill rewrites it to plain English you can skim and track.
+Claudish là văn phong LLM dài dòng, nhiều hedge. Skill này viết lại thành tiếng Anh đơn giản để đọc lướt và theo dõi được.
 
-## When to Use
+## Khi nào dùng
 
-- Before saving any plan issue (Summary / Checklist / Details)
-- When reviewing docs in `docs/` or `.opencode/plans/`
-- When the user says "simplify" or "plain"
+- Trước khi lưu plan issue (Summary / Checklist / Details)
+- Khi review docs trong `docs/` hoặc `.opencode/plans/`
+- Khi người dùng nói "simplify" hoặc "plain"
 
-## Word List — Replace
+## Bảng từ thay thế
 
 | Claudish | Plain |
 |---|---|
@@ -33,15 +33,15 @@ Claudish is verbose, hedge-filled LLM style. This skill rewrites it to plain Eng
 | validate | check |
 | render | make, build |
 
-Add to this list when you see a new Claudish word.
+Thêm vào bảng này khi bạn gặp một từ Claudish mới.
 
-## Rules
+## Luật
 
-- Keep every fact, name, number, file path — only change the prose.
-- Short sentences. Everyday words when they work; jargon only when it's the precise term (e.g. `BsonDocument`).
-- Say it once. No preamble, no hedging.
-- Read the rewritten plan aloud — if a new contributor can't state the goal, rewrite again.
+- Giữ mọi sự thật, tên, con số, đường dẫn file; chỉ đổi prose.
+- Câu ngắn. Từ ngày thường khi dùng được; jargon chỉ khi đó là thuật ngữ chính xác (ví dụ `BsonDocument`).
+- Nói một lần. Không mở bài, không hedge.
+- Đọc to bản plan đã viết lại; nếu người mới đóng góp không nói được mục tiêu thì viết lại lần nữa.
 
-## Check
+## Kiểm
 
-Before saving, scan for any word in the left column. If found, replace.
+Trước khi lưu, quét xem có từ nào ở cột trái không. Có thì thay.

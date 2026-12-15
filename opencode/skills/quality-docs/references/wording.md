@@ -71,7 +71,3 @@ ELI5 dành cho phần **vì sao**. Không dành cho phần **làm thế nào**.
 - Không xưng "tôi" trong docs. Docs không có tác giả; git có.
 - Một đoạn một ý. Câu dưới 25 từ. Chủ đề ở đầu câu.
 - Thì hiện tại cho hành vi hiện tại. Tương lai chỉ khi đó là kế hoạch có ngày.
-
-## Ranh giới
-
-`claudish` xử lý từ tiếng Anh kiểu LLM ("utilize", "leverage", "facilitate"). File này xử lý cấu trúc câu và mơ hồ tiếng Việt. Không chép bảng của nhau.
