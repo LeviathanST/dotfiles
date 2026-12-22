@@ -1,6 +1,6 @@
 ---
 name: quality-docs
-description: Dùng khi review một doc của project (ghi chú kiến trúc, ghi chú implementation, runbook, decision record, lesson file, mục README) hoặc khi viết một doc như vậy. Kiểm tra doc có đủ nội dung loại doc đó cần, theo đúng format của project, và đọc như người thật viết. Báo finding dưới dạng file:line kèm câu thay thế. Bỏ qua với changelog, API dump tự sinh, và comment inline.
+description: Dùng khi review một doc của project (ghi chú kiến trúc, ghi chú implementation, feature doc, runbook, decision record, lesson file, mục README) hoặc khi viết một doc như vậy. Kiểm tra doc có đủ nội dung loại doc đó cần, theo đúng format của project, và đọc như người thật viết. Báo finding dưới dạng file:line kèm câu thay thế. Bỏ qua với changelog, API dump tự sinh, và comment inline.
 ---
 
 # Quality Docs
@@ -8,7 +8,7 @@ description: Dùng khi review một doc của project (ghi chú kiến trúc, gh
 Một doc tốt khi người chưa biết hệ thống đọc xong làm được ngay mà không cần hỏi. Skill này audit điều đó, và cung cấp cùng bộ luật lúc viết.
 
 - Luật câu và chữ: `references/wording.md`.
-- Rubric nội dung theo loại doc: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`, `references/rubric-roadmap.md`.
+- Rubric nội dung theo loại doc: `references/rubric-architecture.md`, `references/rubric-implementation.md`, `references/rubric-feature.md`, `references/rubric-runbook.md`, `references/rubric-decision.md`, `references/rubric-lesson.md`, `references/rubric-roadmap.md`.
 - Report mẫu: `references/example-report.md`.
 
 ## Hai chế độ
@@ -24,7 +24,7 @@ Không trộn hai chế độ trong một lượt. Báo cáo và sửa cùng lú
 
 1. Đọc `docs/index.md` và `AGENTS.md` của project. Format của project thắng ở chỗ nó chặt hơn các rubric này. Không có format của project thì rubric là sàn.
 2. Đọc toàn bộ doc. Không bao giờ audit từ một mẫu.
-3. Phân loại theo mục, không theo file. Runbook có đoạn mở đầu kiến trúc thì chịu hai rubric. Không chắc: mặc định dùng `rubric-implementation`, loại lỏng nhất.
+3. Phân loại theo mục, không theo file. Runbook có đoạn mở đầu kiến trúc thì chịu hai rubric. Doc bề mặt sống như panel, CLI, protocol chịu `rubric-feature`. Không chắc: mặc định dùng `rubric-implementation`, loại lỏng nhất.
 4. Kiểm format, rẻ và làm trước: status trong frontmatter, một đoạn mục đích trong mười dòng đầu, phạm vi trong và ngoài, một entry trong docs index, link mở được, không bản sao thứ hai của bảng mà file khác sở hữu, và quét các đoạn văn trên 200 ký tự chứa từ ba quan hệ độc lập trở lên. Báo mỗi đoạn như vậy là `nên sửa` kèm bản thay thế dạng bullet.
 5. Kiểm nội dung theo rubric của từng mục. Thiếu một mục chỉ là finding khi loại doc đó bắt buộc phải có. Không bịa yêu cầu cho doc không bao giờ nhận mình là loại đó.
 6. Kiểm wording. Mỗi câu mơ hồ cần một câu thay thế, không phải một lời phàn nàn.

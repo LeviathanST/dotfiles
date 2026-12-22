@@ -13,6 +13,7 @@ serve-purpose: Các lý do hay được dùng để bỏ qua spec, và các dấ
 | "Code xong rồi viết docs cũng được" | Đó là mô tả code, không phải spec. Giá trị nằm ở chỗ làm rõ trước khi code. |
 | "Yêu cầu rõ ràng rồi" | Yêu cầu rõ vẫn có giả định ngầm. Bước liệt kê assumptions tồn tại để chúng lộ ra. |
 | "Requirements kiểu gì cũng đổi" | Vì thế spec là tài liệu sống: cập nhật trước khi implement, không phải sau. |
+| "Mỗi thao tác nhỏ là một feature nên tách spec riêng" | Thao tác thuộc bề mặt đã có doc thì thêm `UC-n` và `AC-n` vào doc đó. Tách file làm vỡ bản đồ panel hoặc CLI. |
 
 ## Red flags trong lúc làm
 
@@ -23,6 +24,8 @@ serve-purpose: Các lý do hay được dùng để bỏ qua spec, và các dấ
 - Tham chiếu phase trong docs module.
 - Sửa migration đã chạy mà không cập nhật spec.
 - Acceptance criteria không có cột "Cách kiểm".
+- Tạo spec mới cho thao tác thuộc bề mặt đã có doc sở hữu.
+- Thêm hoặc đổi tab, nút, lệnh mà không cập nhật mục bản đồ bề mặt của doc sở hữu.
 
 ## Nói cho rõ: ví dụ
 
@@ -43,3 +46,4 @@ Câu sai có bốn chỗ để đoán: "file nộp" là bảng nào, "được g
 - Acceptance criteria ở dạng khẳng định, mỗi dòng có ID và cách kiểm.
 - Mọi câu mới hoặc câu sửa đã qua phép thử một câu.
 - Index ở `docs/index.md` đã cập nhật nếu thêm hoặc đổi tên file.
+- Đã đọc `docs/index.md` và chọn đúng doc sở hữu; nếu là doc bề mặt thì hành vi mới đã nằm trong đúng mục màn, tab hoặc lệnh.
