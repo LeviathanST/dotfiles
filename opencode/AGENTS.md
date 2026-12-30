@@ -108,6 +108,10 @@ Spec:
 - `AGENTS.md` points at skills and docs. It never summarizes them.
 - Never keep the same rule in `AGENTS.md`, a skill, and docs. One home.
 
+## runemark — HARD RULE
+
+- Khi user nhắc runemark hoặc session có Runemark context block, load skill `work` trước khi hành động; trạng thái brief/run đọc qua MCP, không tự suy từ chat; không có brief/run thì hỏi.
+
 ## Operational
 
 - Model routing: default to Flash. Escalate to the stronger model only when the task genuinely needs deeper reasoning — architecture decisions, multi-file reasoning, complex debugging, security review.
