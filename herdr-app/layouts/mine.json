@@ -267,22 +267,22 @@
                   "background": "border"
                 },
                 {
-                  "id": "nhen",
+                  "id": "ot-task",
                   "type": "column",
                   "children": [
                     {
-                      "id": "nhen-body",
+                      "id": "ot-task-body",
                       "type": "block",
                       "content": {
-                        "mod": "nhen"
+                        "mod": "ot-task"
                       }
                     }
                   ],
                   "size": {
-                    "px": 440
+                    "px": 320
                   },
-                  "min": 320,
-                  "max": 720,
+                  "min": 240,
+                  "max": 560,
                   "hidden": true
                 }
               ],

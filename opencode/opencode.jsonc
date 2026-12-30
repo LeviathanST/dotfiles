@@ -1,6 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "partner",
+  "plugins": ["-herdr-review.record", "/home/leviathanst/workspaces/idea-xamlz/todo-workflow/opencode/plugins/ot-awareness"],
   "provider": {
     "nube": {
       "npm": "@ai-sdk/openai-compatible",
@@ -17,11 +18,28 @@
   },
   "mcp": {
     "servers": {
-      "nhen": {
+      "runemark": {
         "type": "local",
         "command": [
-          "bun",
-          "/home/leviathanst/workspaces/idea-xamlz/chuabiettengi/mcp/index.ts"
+          "/home/leviathanst/.bun/install/global/node_modules/@leviathanst/runemark/bin/runemark",
+          "mcp"
+        ]
+      },
+      "opengame": {
+        "type": "local",
+        "command": [
+          "/usr/sbin/node",
+          "--experimental-strip-types",
+          "/home/leviathanst/workspaces/opengame/mcp.ts"
+        ],
+        "environment": {
+          "APP_DATA_DIR": "/home/leviathanst/.opengame/workspace"
+        }
+      },
+      "opentodo": {
+        "type": "local",
+        "command": [
+          "/home/leviathanst/.local/bin/ot-mcp-proxy"
         ]
       }
     },
@@ -35,4 +53,15 @@
   //   { "action": "webfetch", "resource": "*", "effect": "allow" },
   //   { "action": "websearch", "resource": "*", "effect": "allow" }
   // ]
+
+  "skills": [
+    "/home/leviathanst/workspaces/idea-xamlz/todo-workflow/opencode/skills"
+  ],
+
+  "commands": {
+    "idea": {
+      "description": "Draft a sudden idea as a polished note in the right OpenTodo project, write only after approval",
+      "template": "{file:/home/leviathanst/workspaces/idea-xamlz/todo-workflow/opencode/commands/idea.md}"
+    }
+  }
 }

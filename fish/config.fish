@@ -60,3 +60,4 @@ alias claude-godot="ENABLE_LSP_TOOL=true claude"
 
 # Added by Antigravity CLI installer
 set -gx PATH "/home/leviathanst/.local/bin" $PATH
+

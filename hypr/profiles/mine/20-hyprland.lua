@@ -8,8 +8,15 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.config/hypr/scripts/wallpaper daemon")
 	hl.exec_cmd("~/.config/hypr/scripts/wallpaper restore")
 	hl.exec_cmd("fcitx5 -d")
+	-- Deskflow server: chia sẻ bàn phím/chuột. Đóng cửa sổ vẫn chạy nền.
+	hl.exec_cmd("deskflow")
 	-- Dashboard overlay. Chạy nền, không hiện gì cho tới khi bind gọi toggle.
 	hl.exec_cmd("qs -n -d -c dashboard")
+	-- Notification daemon: popup giữa trên, viền rút ngắn theo thời gian.
+	-- Mako vẫn cài làm fallback nếu qs tắt; đừng chạy cả hai cùng lúc.
+	hl.exec_cmd("qs -n -d -c notifications")
+	-- Messenger web app: phải để cửa sổ này mở thì mới nhận thông báo tin nhắn.
+	hl.exec_cmd("chromium --password-store=basic --user-data-dir=/home/leviathanst/.local/share/messenger-profile --app=https://www.facebook.com/messages")
 	hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 	-- Remote access. Grant screen-sharing đã lưu trong portal restore token,
 	-- nên không cần bấm tay sau reboot.
