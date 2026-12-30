@@ -23,6 +23,13 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd([[
     || herdr-app
 ]]))
 
+-- Super Productivity: focus cửa sổ đang mở, không có thì mở AppImage.
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd([[
+  hyprctl clients -j | jq -e 'any(.[]; .class == "superproductivity")' >/dev/null \
+    && hyprctl dispatch 'hl.dsp.focus({ window = "class:superproductivity" })' \
+    || ~/.local/bin/super-productivity.AppImage
+]]))
+
 -- Dashboard overlay (quickshell). Config tên `dashboard` nằm ở
 -- ~/.config/quickshell/dashboard/. `qs` phải chạy sẵn từ autostart.
 hl.bind(mod .. " + Tab", hl.dsp.exec_cmd("qs -c dashboard ipc call dashboard toggle"))

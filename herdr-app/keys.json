@@ -24,7 +24,6 @@
     "alt-shift-k": "pane.swap:up",
     "alt-shift-l": "pane.swap:right",
     "alt-shift-r": "space.rename",
-    "alt-t": "layout.toggle:nhen",
     "alt-z": "pane.zoom",
     "ctrl-+": "app.zoom_in",
     "ctrl-,": "app.settings",
@@ -64,7 +63,8 @@
     "ctrl-shift-x": "pane.close",
     "ctrl-tab": "tab.next",
     "f2": "tab.rename",
-    "shift-f2": "space.rename"
+    "shift-f2": "space.rename",
+    "alt-s": "layout.toggle:ot-task"
   },
   "layout:mine": {
     "ctrl-shift-j": "tree.next",

@@ -1,0 +1,11 @@
+[Unit]
+Description=runemark local server
+After=network.target
+[Service]
+Type=simple
+Environment=RUNEMARK_DB=/home/leviathanst/.local/share/runemark/runemark.db
+ExecStart=/usr/bin/bun /home/leviathanst/.bun/install/global/node_modules/@leviathanst/runemark/src/cli.ts serve
+Restart=on-failure
+RestartSec=2
+[Install]
+WantedBy=default.target

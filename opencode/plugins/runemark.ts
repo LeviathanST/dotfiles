@@ -1,0 +1,1 @@
+/home/leviathanst/.bun/install/global/node_modules/@leviathanst/runemark/plugin/runemark.ts
